@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Browse Items – UBuddy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+  <style>
+    .search-hero {
+      background: linear-gradient(135deg, var(--green-800) 0%, var(--green-600) 100%);
+      padding: calc(var(--nav-h) + 36px) 5% 36px;
+      position: relative; overflow: hidden;
+    }
+    .search-hero::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 50% 80% at 90% 50%, rgba(62,194,116,.15) 0%, transparent 70%);
+    }
+    .search-hero-inner { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; text-align: center; }
+    .search-hero h1 {
+      font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800; color: #fff; margin-bottom: 8px;
+    }
+    .search-hero p { color: rgba(255,255,255,.75); font-size: .95rem; margin-bottom: 24px; }
+
+    .search-row {
+      display: flex; gap: 10px; align-items: center;
+      background: var(--white); border-radius: var(--radius-xl);
+      padding: 7px 8px 7px 20px; box-shadow: var(--shadow-md);
+    }
+    .search-row input {
+      flex: 1; background: none; border: none; outline: none;
+      font-family: var(--font-body); font-size: .95rem; color: var(--text);
+    }
+    .search-row input::placeholder { color: var(--text-muted); }
+    .search-row button { padding: 10px 22px; border-radius: var(--radius-xl); }
+
+    /* Layout */
+    .listing-page { display: grid; grid-template-columns: 230px 1fr; gap: 28px; padding: 36px 5%; max-width: 1280px; margin: 0 auto; }
+
+    /* Sidebar filters */
+    .filter-sidebar {}
+    .filter-card {
+      background: var(--white); border-radius: var(--radius-lg);
+      border: 1px solid var(--sand); padding: 20px; margin-bottom: 16px;
+    }
+    .filter-card-title {
+      font-family: var(--font-display); font-size: .88rem; font-weight: 700;
+      color: var(--green-800); margin-bottom: 14px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--sand);
+    }
+    .filter-option {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; cursor: pointer; transition: color .2s;
+    }
+    .filter-option:hover { color: var(--green-600); }
+    .filter-option label {
+      display: flex; align-items: center; gap: 9px;
+      font-size: .88rem; cursor: pointer;
+    }
+    .filter-option input { accent-color: var(--green-500); width: 15px; height: 15px; }
+    .filter-count {
+      font-size: .72rem; background: var(--green-100);
+      color: var(--green-700); padding: 2px 8px; border-radius: 20px; font-weight: 600;
+    }
+
+    .price-range { display: flex; gap: 8px; align-items: center; }
+    .price-input {
+      width: 80px; padding: 8px 10px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--sand); background: var(--cream);
+      font-size: .85rem; outline: none; text-align: center;
+      transition: border-color .2s;
+    }
+    .price-input:focus { border-color: var(--green-400); }
+
+    .btn-filter-apply {
+      width: 100%; padding: 10px; border-radius: var(--radius-xl);
+      background: var(--green-500); color: #fff; font-weight: 700; font-size: .88rem;
+      border: none; cursor: pointer; transition: all .2s; margin-top: 8px;
+    }
+    .btn-filter-apply:hover { background: var(--green-600); }
+
+    /* Results header */
+    .results-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+    }
+    .results-count { font-size: .88rem; color: var(--text-muted); }
+    .results-count strong { color: var(--green-700); }
+    .sort-select {
+      padding: 8px 14px; border-radius: var(--radius-md);
+      border: 1.5px solid var(--sand); background: var(--white);
+      font-family: var(--font-body); font-size: .85rem; outline: none;
+      cursor: pointer;
+    }
+
+    /* Category pills */
+    .cat-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .cat-pill {
+      padding: 6px 16px; border-radius: var(--radius-xl);
+      border: 1.5px solid var(--sand); background: var(--white);
+      font-size: .83rem; font-weight: 500; color: var(--text-muted);
+      cursor: pointer; transition: all .2s;
+    }
+    .cat-pill:hover, .cat-pill.active {
+      background: var(--green-500); color: #fff; border-color: var(--green-500);
+    }
+
+    /* Grid view / List view */
+    .view-toggle { display: flex; gap: 4px; }
+    .view-btn {
+      width: 34px; height: 34px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--sand); background: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; cursor: pointer; transition: all .2s;
+    }
+    .view-btn.active { background: var(--green-500); color: #fff; border-color: var(--green-500); }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center; padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state h3 { font-family: var(--font-display); color: var(--green-900); margin-bottom: 8px; }
+
+    /* Pagination */
+    .pagination { display: flex; gap: 6px; justify-content: center; margin-top: 40px; }
+    .page-btn {
+      width: 38px; height: 38px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--sand); background: var(--white);
+      font-size: .88rem; font-weight: 600; cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .page-btn.active { background: var(--green-500); color: #fff; border-color: var(--green-500); }
+    .page-btn:hover:not(.active) { background: var(--green-50); border-color: var(--green-400); }
+
+    @media (max-width: 860px) {
+      .listing-page { grid-template-columns: 1fr; }
+      .filter-sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand"><div class="logo-leaf">🌿</div>UBuddy</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="product_listing.html" class="active">Browse Items</a></li>
+    <li><a href="map.html">Pickup Map</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact_seller.html">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="profile.html" class="btn btn-outline">👤 Profile</a>
+    <a href="add_product.html" class="btn btn-primary">➕ Sell Item</a>
+    <a href="cart.html" class="btn btn-icon btn-outline" style="position:relative">
+      🛒<span id="cart-count" style="position:absolute;top:-6px;right:-6px;background:var(--green-500);color:#fff;width:18px;height:18px;border-radius:50%;font-size:.65rem;font-weight:700;display:none;align-items:center;justify-content:center;">0</span>
+    </a>
+  </div>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="product_listing.html" onclick="toggleMenu()">📦 Browse Items</a>
+  <a href="add_product.html" onclick="toggleMenu()">➕ Sell Item</a>
+  <a href="cart.html" onclick="toggleMenu()">🛒 Cart</a>
+</div>
+
+<!-- SEARCH HERO -->
+<div class="search-hero">
+  <div class="search-hero-inner">
+    <h1>🔍 Browse Campus Items</h1>
+    <p>Find reusable textbooks, gadgets, furniture & more from UTHM students & staff</p>
+    <div class="search-row">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="Search items, e.g. Calculus, USB hub..." oninput="doSearch()"/>
+      <button class="btn btn-primary" onclick="doSearch()">Search</button>
+    </div>
+  </div>
+</div>
+
+<!-- LISTING PAGE -->
+<div class="listing-page">
+
+  <!-- FILTER SIDEBAR -->
+  <aside class="filter-sidebar">
+    <div class="filter-card">
+      <div class="filter-card-title">📂 Category</div>
+      <div class="filter-option" onclick="filterBy('all')">
+        <label><input type="radio" name="cat" value="all" checked/> All Items</label>
+        <span class="filter-count">8</span>
+      </div>
+      <div class="filter-option" onclick="filterBy('books')">
+        <label><input type="radio" name="cat" value="books"/> 📚 Books</label>
+        <span class="filter-count">2</span>
+      </div>
+      <div class="filter-option" onclick="filterBy('gadgets')">
+        <label><input type="radio" name="cat" value="gadgets"/> 💻 Gadgets</label>
+        <span class="filter-count">2</span>
+      </div>
+      <div class="filter-option" onclick="filterBy('furniture')">
+        <label><input type="radio" name="cat" value="furniture"/> 🪑 Furniture</label>
+        <span class="filter-count">2</span>
+      </div>
+      <div class="filter-option" onclick="filterBy('others')">
+        <label><input type="radio" name="cat" value="others"/> 📦 Others</label>
+        <span class="filter-count">2</span>
+      </div>
+    </div>
+
+    <div class="filter-card">
+      <div class="filter-card-title">⭐ Condition</div>
+      <div class="filter-option"><label><input type="checkbox" checked/> Like New</label></div>
+      <div class="filter-option"><label><input type="checkbox" checked/> Good</label></div>
+      <div class="filter-option"><label><input type="checkbox" checked/> Fair</label></div>
+      <div class="filter-option"><label><input type="checkbox"/> Poor</label></div>
+    </div>
+
+    <div class="filter-card">
+      <div class="filter-card-title">💰 Price Range (RM)</div>
+      <div class="price-range">
+        <input class="price-input" type="number" id="priceMin" placeholder="0" value="0"/>
+        <span style="color:var(--text-muted)">–</span>
+        <input class="price-input" type="number" id="priceMax" placeholder="200" value="200"/>
+      </div>
+      <button class="btn-filter-apply" onclick="applyPriceFilter()">Apply Filter</button>
+    </div>
+
+    <div class="filter-card">
+      <div class="filter-card-title">👤 Seller Type</div>
+      <div class="filter-option"><label><input type="checkbox" checked/> 🎓 Student</label></div>
+      <div class="filter-option"><label><input type="checkbox" checked/> 👨‍🏫 Lecturer / Staff</label></div>
+    </div>
+  </aside>
+
+  <!-- RESULTS -->
+  <main>
+    <div class="cat-pills" id="catPills">
+      <button class="cat-pill active" onclick="filterBy('all', this)">All</button>
+      <button class="cat-pill" onclick="filterBy('books', this)">📚 Books</button>
+      <button class="cat-pill" onclick="filterBy('gadgets', this)">💻 Gadgets</button>
+      <button class="cat-pill" onclick="filterBy('furniture', this)">🪑 Furniture</button>
+      <button class="cat-pill" onclick="filterBy('others', this)">📦 Others</button>
+    </div>
+
+    <div class="results-header">
+      <div class="results-count">Showing <strong id="resultCount">8</strong> items</div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <select class="sort-select" onchange="sortItems(this.value)">
+          <option value="newest">Newest First</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="condition">Best Condition</option>
+        </select>
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('grid', this)" title="Grid">⊞</button>
+          <button class="view-btn" onclick="setView('list', this)" title="List">≡</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="listings-grid" id="listingsGrid"></div>
+
+    <div class="pagination" id="pagination">
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <button class="page-btn">›</button>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand"><div class="nav-brand" style="color:var(--green-300)"><div class="logo-leaf">🌿</div>UBuddy</div><p class="footer-desc">Sustainable marketplace for UTHM.</p></div>
+    <div class="footer-col"><h4>Explore</h4><ul><li><a href="product_listing.html">Browse Items</a></li><li><a href="add_product.html">Sell an Item</a></li><li><a href="map.html">Pickup Map</a></li></ul></div>
+    <div class="footer-col"><h4>Account</h4><ul><li><a href="login.html">Login</a></li><li><a href="register.html">Register</a></li><li><a href="profile.html">My Profile</a></li></ul></div>
+    <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Help</a></li><li><a href="#">Privacy</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><p>© 2025 UBuddy · UTHM FSKTM</p><p>Built with 💚</p></div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="js/main.js"></script>
+<script>
+  let currentCat = 'all';
+  let currentProducts = [...PRODUCTS];
+
+  function renderGrid(items) {
+    const grid = document.getElementById('listingsGrid');
+    document.getElementById('resultCount').textContent = items.length;
+    if (items.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><h3>No items found</h3><p>Try a different search or category</p></div>`;
+      return;
+    }
+    grid.innerHTML = items.map(createProductCard).join('');
+  }
+
+  function filterBy(cat, btn) {
+    currentCat = cat;
+    if (btn) {
+      document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    currentProducts = PRODUCTS.filter(p => {
+      const catOk = cat === 'all' || p.category === cat;
+      const searchOk = !search || p.name.toLowerCase().includes(search) || p.seller.toLowerCase().includes(search);
+      return catOk && searchOk;
+    });
+    renderGrid(currentProducts);
+  }
+
+  function doSearch() {
+    filterBy(currentCat, null);
+  }
+
+  function applyPriceFilter() {
+    const min = parseFloat(document.getElementById('priceMin').value) || 0;
+    const max = parseFloat(document.getElementById('priceMax').value) || 9999;
+    const base = currentCat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === currentCat);
+    currentProducts = base.filter(p => p.price >= min && p.price <= max);
+    renderGrid(currentProducts);
+    showToast('🔍 Filter applied!');
+  }
+
+  function sortItems(val) {
+    const sorted = [...currentProducts];
+    if (val === 'price-asc')  sorted.sort((a,b) => a.price - b.price);
+    if (val === 'price-desc') sorted.sort((a,b) => b.price - a.price);
+    if (val === 'condition')  sorted.sort((a,b) => a.condition === 'Like New' ? -1 : 1);
+    renderGrid(sorted);
+  }
+
+  function setView(v, btn) {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const grid = document.getElementById('listingsGrid');
+    if (v === 'list') {
+      grid.style.gridTemplateColumns = '1fr';
+    } else {
+      grid.style.gridTemplateColumns = '';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateCartBadge();
+    renderGrid(PRODUCTS);
+
+    // Check URL params for pre-filter
+    const params = new URLSearchParams(location.search);
+    if (params.get('cat')) filterBy(params.get('cat'), null);
+    if (params.get('q')) {
+      document.getElementById('searchInput').value = params.get('q');
+      doSearch();
+    }
+  });
+</script>
+</body>
+</html>

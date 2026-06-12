@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product Detail – UBuddy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+  <style>
+    .page-wrap { padding-top: var(--nav-h); background: var(--cream); min-height: 100vh; }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      padding: 18px 5%; font-size: .82rem; color: var(--text-muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .breadcrumb a { color: var(--green-600); }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { opacity: .5; }
+
+    /* Detail layout */
+    .detail-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+      padding: 0 5% 60px; max-width: 1200px; margin: 0 auto;
+    }
+
+    /* Image gallery */
+    .img-gallery {}
+    .img-main {
+      width: 100%; aspect-ratio: 4/3;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--sand);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8rem; margin-bottom: 12px;
+      position: relative; overflow: hidden;
+    }
+    .img-condition-tag {
+      position: absolute; top: 16px; left: 16px;
+      padding: 6px 14px; border-radius: var(--radius-xl);
+      font-size: .78rem; font-weight: 700;
+      background: var(--white); box-shadow: var(--shadow-sm);
+    }
+    .img-thumbs { display: flex; gap: 10px; }
+    .img-thumb {
+      flex: 1; aspect-ratio: 1;
+      background: var(--white); border-radius: var(--radius-md);
+      border: 2px solid var(--sand);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; cursor: pointer; transition: border-color .2s;
+    }
+    .img-thumb:hover, .img-thumb.active { border-color: var(--green-400); }
+
+    /* Info panel */
+    .detail-info {}
+    .detail-cat {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--green-100); color: var(--green-700);
+      padding: 4px 12px; border-radius: var(--radius-xl);
+      font-size: .75rem; font-weight: 700; margin-bottom: 12px;
+    }
+    .detail-title {
+      font-family: var(--font-display); font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 800; color: var(--green-900); margin-bottom: 10px; line-height: 1.2;
+    }
+    .detail-price {
+      font-family: var(--font-display); font-size: 2rem;
+      font-weight: 800; color: var(--green-600); margin-bottom: 6px;
+    }
+    .detail-price span { font-size: 1rem; font-weight: 400; color: var(--text-muted); }
+
+    .detail-badges { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+    .detail-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--white); border: 1px solid var(--sand);
+      border-radius: var(--radius-sm); padding: 7px 13px;
+      font-size: .82rem; font-weight: 600; color: var(--text-muted);
+    }
+    .detail-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-400); }
+
+    /* Seller card */
+    .seller-card {
+      background: var(--white); border-radius: var(--radius-md);
+      border: 1px solid var(--sand); padding: 18px; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .seller-avatar {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--green-100); color: var(--green-700);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .seller-name { font-weight: 700; font-size: .95rem; color: var(--green-900); }
+    .seller-meta { font-size: .78rem; color: var(--text-muted); margin-top: 2px; }
+    .seller-rating { font-size: .8rem; color: #f59e0b; font-weight: 600; }
+    .seller-type-tag {
+      margin-left: auto; flex-shrink: 0;
+      background: var(--green-50); color: var(--green-700);
+      border: 1px solid var(--green-100);
+      padding: 4px 10px; border-radius: var(--radius-xl);
+      font-size: .72rem; font-weight: 700;
+    }
+
+    /* Description */
+    .detail-desc-title {
+      font-family: var(--font-display); font-size: .95rem; font-weight: 700;
+      color: var(--green-800); margin-bottom: 8px;
+    }
+    .detail-desc {
+      font-size: .9rem; color: var(--text-muted); line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    /* Action buttons */
+    .detail-actions { display: flex; gap: 12px; }
+    .btn-add-cart {
+      flex: 1; padding: 14px;
+      background: var(--green-500); color: #fff;
+      border-radius: var(--radius-xl); border: none;
+      font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+      box-shadow: 0 4px 16px rgba(45,158,90,.4);
+      transition: all .25s; display: flex; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer;
+    }
+    .btn-add-cart:hover { background: var(--green-600); transform: translateY(-1px); }
+    .btn-contact-seller {
+      padding: 14px 22px;
+      border-radius: var(--radius-xl); border: 1.5px solid var(--green-500);
+      color: var(--green-600); background: transparent;
+      font-family: var(--font-display); font-size: .95rem; font-weight: 700;
+      cursor: pointer; transition: all .2s;
+    }
+    .btn-contact-seller:hover { background: var(--green-50); }
+    .btn-wishlist {
+      width: 50px; height: 50px; border-radius: 50%;
+      border: 1.5px solid var(--sand); background: var(--white);
+      font-size: 1.1rem; cursor: pointer; transition: all .2s; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-wishlist:hover { border-color: #e53e3e; background: #fff5f5; }
+    .btn-wishlist.liked { background: #fff5f5; border-color: #e53e3e; }
+
+    /* Details table */
+    .spec-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    .spec-table tr { border-bottom: 1px solid var(--sand); }
+    .spec-table tr:last-child { border-bottom: none; }
+    .spec-table td { padding: 10px 0; font-size: .88rem; }
+    .spec-table td:first-child { color: var(--text-muted); width: 40%; }
+    .spec-table td:last-child { font-weight: 600; color: var(--text); }
+
+    /* Related items */
+    .related-section { padding: 0 5% 80px; max-width: 1200px; margin: 0 auto; }
+
+    /* Safety note */
+    .safety-note {
+      background: var(--green-50); border: 1px solid var(--green-100);
+      border-radius: var(--radius-md); padding: 14px 18px;
+      font-size: .82rem; color: var(--green-700);
+      display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .detail-grid { grid-template-columns: 1fr; gap: 24px; }
+      .img-thumbs { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand"><div class="logo-leaf">🌿</div>UBuddy</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="product_listing.html" class="active">Browse Items</a></li>
+    <li><a href="map.html">Pickup Map</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="profile.html" class="btn btn-outline">👤 Profile</a>
+    <a href="add_product.html" class="btn btn-primary">➕ Sell Item</a>
+    <a href="cart.html" class="btn btn-icon btn-outline" style="position:relative">
+      🛒<span id="cart-count" style="position:absolute;top:-6px;right:-6px;background:var(--green-500);color:#fff;width:18px;height:18px;border-radius:50%;font-size:.65rem;font-weight:700;display:none;align-items:center;justify-content:center;">0</span>
+    </a>
+  </div>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="product_listing.html" onclick="toggleMenu()">📦 Browse</a>
+  <a href="cart.html" onclick="toggleMenu()">🛒 Cart</a>
+</div>
+
+<div class="page-wrap">
+  <div class="breadcrumb">
+    <a href="index.html">Home</a><span>›</span>
+    <a href="product_listing.html">Browse Items</a><span>›</span>
+    <span id="breadTitle">Calculus Textbook</span>
+  </div>
+
+  <div class="detail-grid">
+    <!-- IMAGE GALLERY -->
+    <div class="img-gallery">
+      <div class="img-main" id="mainImg">
+        <span id="mainEmoji">📚</span>
+        <span class="img-condition-tag cond-good" id="condTag">Good Condition</span>
+      </div>
+      <div class="img-thumbs">
+        <div class="img-thumb active" onclick="setThumb(this, '📚')">📚</div>
+        <div class="img-thumb" onclick="setThumb(this, '📖')">📖</div>
+        <div class="img-thumb" onclick="setThumb(this, '🗒️')">🗒️</div>
+        <div class="img-thumb" onclick="setThumb(this, '🔖')">🔖</div>
+      </div>
+    </div>
+
+    <!-- DETAIL INFO -->
+    <div class="detail-info">
+      <div class="detail-cat" id="detailCat">📚 Books</div>
+      <h1 class="detail-title" id="detailTitle">Calculus Textbook (KM1)</h1>
+      <div class="detail-price">RM <span id="detailPrice">25</span> <span>/unit</span></div>
+
+      <div class="detail-badges">
+        <div class="detail-badge"><span class="dot"></span> <span id="detailCond">Good Condition</span></div>
+        <div class="detail-badge">📦 1 unit available</div>
+        <div class="detail-badge">🌿 Saves ~2.3kg CO₂</div>
+      </div>
+
+      <!-- Seller -->
+      <div class="seller-card">
+        <div class="seller-avatar" id="sellerAvatar">A</div>
+        <div>
+          <div class="seller-name" id="sellerName">Ahmad Rifqi</div>
+          <div class="seller-meta" id="sellerMeta">FSKTM · Year 2 · 3 sales</div>
+          <div class="seller-rating">★★★★★ 4.8</div>
+        </div>
+        <div class="seller-type-tag" id="sellerTypeTag">🎓 Student</div>
+      </div>
+
+      <div class="detail-desc-title">📝 Description</div>
+      <p class="detail-desc" id="detailDesc">
+        Calculus textbook for KM1 (Engineering Mathematics 1), used for one semester only. Pages are clean, no major highlights. A few pencil marks in chapters 3–5 which can be erased. Great for Year 1 engineering students.
+      </p>
+
+      <!-- Specs table -->
+      <table class="spec-table">
+        <tr><td>Category</td><td id="specCat">Books & Stationery</td></tr>
+        <tr><td>Condition</td><td id="specCond">Good</td></tr>
+        <tr><td>Pickup</td><td>UTHM Library / FSKTM Block G</td></tr>
+        <tr><td>Posted</td><td>3 June 2025</td></tr>
+        <tr><td>Views</td><td>47 views</td></tr>
+      </table>
+
+      <div class="safety-note">
+        🛡️ <span>Always meet in a <strong>public area on campus</strong>. UBuddy recommends the UTHM Library or FSKTM lobby for safe trades.</span>
+      </div>
+
+      <div class="detail-actions">
+        <button class="btn-add-cart" id="cartBtn" onclick="handleAddCart()">🛒 Add to Cart</button>
+        <a href="contact_seller.html" class="btn-contact-seller">💬 Contact Seller</a>
+        <button class="btn-wishlist" id="wishBtn" onclick="toggleWish()" title="Save">🤍</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATED ITEMS -->
+  <div class="related-section">
+    <div class="section-label">You May Also Like</div>
+    <h2 class="section-title" style="margin-bottom:28px;">More from Books & Gadgets</h2>
+    <div class="listings-grid" id="relatedGrid"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand"><div class="nav-brand" style="color:var(--green-300)"><div class="logo-leaf">🌿</div>UBuddy</div><p class="footer-desc">Sustainable marketplace for UTHM.</p></div>
+    <div class="footer-col"><h4>Explore</h4><ul><li><a href="product_listing.html">Browse Items</a></li><li><a href="add_product.html">Sell an Item</a></li><li><a href="map.html">Pickup Map</a></li></ul></div>
+    <div class="footer-col"><h4>Account</h4><ul><li><a href="login.html">Login</a></li><li><a href="register.html">Register</a></li><li><a href="profile.html">My Profile</a></li></ul></div>
+    <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Help</a></li><li><a href="#">Privacy</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><p>© 2025 UBuddy · UTHM FSKTM</p><p>Built with 💚</p></div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="js/main.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const productId = parseInt(params.get('id')) || 1;
+  const product = PRODUCTS.find(p => p.id === productId) || PRODUCTS[0];
+
+  // Populate page
+  document.getElementById('breadTitle').textContent  = product.name;
+  document.getElementById('detailTitle').textContent = product.name;
+  document.getElementById('detailPrice').textContent = product.price;
+  document.getElementById('mainEmoji').textContent   = product.emoji;
+  document.getElementById('detailCond').textContent  = product.condition;
+  document.getElementById('condTag').textContent     = product.condition;
+  document.getElementById('specCond').textContent    = product.condition;
+  document.getElementById('sellerName').textContent  = product.seller;
+  document.getElementById('sellerAvatar').textContent = product.seller[0];
+
+  const catNames = { books:'📚 Books', gadgets:'💻 Gadgets', furniture:'🪑 Furniture', others:'📦 Others' };
+  document.getElementById('detailCat').textContent = catNames[product.category] || product.category;
+  document.getElementById('specCat').textContent   = catNames[product.category];
+
+  const condClass = product.condition === 'Good' || product.condition === 'Like New' ? 'cond-good' : 'cond-fair';
+  document.getElementById('condTag').className = 'img-condition-tag ' + condClass;
+
+  // Related items
+  const related = PRODUCTS.filter(p => p.id !== product.id).slice(0, 4);
+  document.getElementById('relatedGrid').innerHTML = related.map(createProductCard).join('');
+
+  // Set thumb
+  function setThumb(el, emoji) {
+    document.querySelectorAll('.img-thumb').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('mainEmoji').textContent = emoji;
+  }
+
+  // Add to cart
+  function handleAddCart() {
+    addToCart(product.id);
+    document.getElementById('cartBtn').textContent = '✅ Added to Cart!';
+    setTimeout(() => { document.getElementById('cartBtn').innerHTML = '🛒 Add to Cart'; }, 2000);
+  }
+
+  // Wishlist
+  let wished = false;
+  function toggleWish() {
+    wished = !wished;
+    const btn = document.getElementById('wishBtn');
+    btn.textContent = wished ? '❤️' : '🤍';
+    btn.classList.toggle('liked', wished);
+    showToast(wished ? '❤️ Saved to wishlist!' : '💔 Removed from wishlist');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => updateCartBadge());
+</script>
+</body>
+</html>

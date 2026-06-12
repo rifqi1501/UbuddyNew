@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pickup Map – UBuddy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+  <style>
+    .page-wrap { padding-top: var(--nav-h); background: var(--cream); min-height: 100vh; }
+    .page-hero { background: linear-gradient(135deg, var(--green-800), var(--green-600)); padding: 32px 5%; position: relative; overflow: hidden; }
+    .page-hero::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 50% 80% at 90% 50%, rgba(62,194,116,.15) 0%, transparent 70%); }
+    .page-hero-inner { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+    .page-hero h1 { font-family:var(--font-display); font-size:1.7rem; font-weight:800; color:#fff; margin-bottom:4px; }
+    .page-hero p  { color:rgba(255,255,255,.7); font-size:.9rem; }
+    .api-banner { background:#fffbeb; border-bottom:2px solid #f59e0b; padding:12px 5%; font-size:.85rem; color:#92400e; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .api-banner strong { color:#78350f; }
+    .api-banner code { background:#fef3c7; padding:2px 8px; border-radius:4px; font-family:monospace; font-size:.82rem; }
+    .api-banner a { color:#d97706; font-weight:700; text-decoration:underline; }
+    .api-key-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+    .api-key-input { padding:7px 12px; border-radius:var(--radius-sm); border:1.5px solid #f59e0b; font-family:monospace; font-size:.82rem; width:300px; outline:none; }
+    .api-key-btn { padding:7px 16px; border-radius:var(--radius-sm); background:#f59e0b; color:#fff; border:none; font-weight:700; font-size:.82rem; cursor:pointer; }
+    .map-layout { display:grid; grid-template-columns:320px 1fr; gap:0; height:calc(100vh - var(--nav-h) - 130px); min-height:520px; }
+    .locations-panel { background:var(--white); border-right:1px solid var(--sand); display:flex; flex-direction:column; overflow:hidden; }
+    .loc-panel-head { padding:14px 16px; border-bottom:1px solid var(--sand); flex-shrink:0; }
+    .loc-search { width:100%; padding:9px 14px; border-radius:var(--radius-xl); border:1.5px solid var(--sand); background:var(--cream); font-family:var(--font-body); font-size:.87rem; outline:none; }
+    .loc-search:focus { border-color:var(--green-400); }
+    .user-loc-strip { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--green-50); border-bottom:1px solid var(--green-100); font-size:.8rem; color:var(--green-700); flex-shrink:0; }
+    .btn-locate { margin-left:auto; padding:5px 12px; border-radius:var(--radius-xl); background:var(--green-500); color:#fff; border:none; font-size:.75rem; font-weight:700; cursor:pointer; }
+    .locations-list { overflow-y:auto; flex:1; }
+    .loc-item { padding:14px 16px; border-bottom:1px solid var(--sand); cursor:pointer; transition:background .2s; border-left:3px solid transparent; }
+    .loc-item:hover { background:var(--green-50); }
+    .loc-item.active { background:var(--green-50); border-left-color:var(--green-500); }
+    .loc-top { display:flex; align-items:flex-start; gap:10px; }
+    .loc-pin-icon { width:36px; height:36px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+    .loc-name { font-weight:700; font-size:.88rem; color:var(--green-900); margin-bottom:2px; }
+    .loc-desc { font-size:.73rem; color:var(--text-muted); line-height:1.4; }
+    .loc-actions { display:flex; gap:6px; margin-top:10px; }
+    .loc-btn { flex:1; padding:6px; border-radius:var(--radius-sm); border:1.5px solid var(--sand); background:var(--white); font-size:.73rem; font-weight:600; color:var(--text-muted); cursor:pointer; transition:all .2s; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:4px; }
+    .loc-btn:hover { border-color:var(--green-400); color:var(--green-600); background:var(--green-50); }
+    .loc-btn.primary { background:var(--green-500); color:#fff; border-color:var(--green-500); }
+    .map-area { position:relative; }
+    #map { width:100%; height:100%; }
+    .map-loading { position:absolute; inset:0; background:var(--cream); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:10; gap:14px; }
+    .map-loading .spinner { width:40px; height:40px; border:3px solid var(--sand); border-top-color:var(--green-500); border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .map-stats-strip { background:var(--white); border-top:1px solid var(--sand); padding:12px 5%; display:flex; gap:28px; flex-wrap:wrap; }
+    .mss-item { font-size:.82rem; display:flex; align-items:center; gap:6px; }
+    .mss-item strong { color:var(--green-600); }
+    .map-controls { position:absolute; bottom:100px; right:16px; z-index:5; display:flex; flex-direction:column; gap:6px; }
+    .map-ctrl { width:40px; height:40px; border-radius:var(--radius-sm); background:var(--white); border:1px solid var(--sand); box-shadow:var(--shadow-sm); font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .map-ctrl:hover { background:var(--green-50); border-color:var(--green-400); }
+    @media (max-width:860px) { .map-layout { grid-template-columns:1fr; height:auto; } .locations-panel { max-height:320px; } .map-area { height:420px; } }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand"><div class="logo-leaf">🌿</div>UBuddy</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="product_listing.html">Browse Items</a></li>
+    <li><a href="map.html" class="active">Pickup Map</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="profile.html" class="btn btn-outline">👤 Profile</a>
+    <a href="add_product.html" class="btn btn-primary">➕ Sell Item</a>
+    <a href="cart.html" class="btn btn-icon btn-outline" style="position:relative">
+      🛒<span id="cart-count" style="position:absolute;top:-6px;right:-6px;background:var(--green-500);color:#fff;width:18px;height:18px;border-radius:50%;font-size:.65rem;font-weight:700;display:none;align-items:center;justify-content:center;">0</span>
+    </a>
+  </div>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="product_listing.html" onclick="toggleMenu()">📦 Browse</a>
+  <a href="map.html" onclick="toggleMenu()">📍 Pickup Map</a>
+</div>
+
+<div class="page-wrap">
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div>
+        <h1>📍 Campus Pickup Map</h1>
+        <p id="locCount">Loading locations...</p>
+      </div>
+      <button class="btn btn-outline" style="border-color:rgba(255,255,255,.5);color:#fff;font-size:.85rem;position:relative;z-index:1;" onclick="locateMe()">📍 My Location</button>
+    </div>
+  </div>
+
+  <div class="api-banner" id="apiBanner">
+    <div>
+      <div>⚠️ <strong>Google Maps API Key Required.</strong>
+        Get free key at <a href="https://console.cloud.google.com/google/maps-apis" target="_blank">console.cloud.google.com</a>
+        → Enable <code>Maps JavaScript API</code>
+      </div>
+      <div class="api-key-row">
+        <input class="api-key-input" id="apiKeyInput" type="text" placeholder="Paste your API key e.g. AIzaSy..."/>
+        <button class="api-key-btn" onclick="loadMapWithKey()">Load Map ▶</button>
+      </div>
+    </div>
+    <button style="margin-left:auto;background:none;border:none;font-size:1rem;cursor:pointer;opacity:.6;" onclick="document.getElementById('apiBanner').style.display='none'">✕</button>
+  </div>
+
+  <div class="map-layout">
+    <div class="locations-panel">
+      <div class="loc-panel-head">
+        <input class="loc-search" type="text" id="locSearch" placeholder="Search pickup locations..." oninput="filterLocs(this.value)"/>
+      </div>
+      <div class="user-loc-strip">
+        <span>📍</span>
+        <span id="userLocText">Location not detected</span>
+        <button class="btn-locate" onclick="locateMe()">Detect 📡</button>
+      </div>
+      <div class="locations-list" id="locList"><div style="padding:20px;text-align:center;color:var(--text-muted);">Loading...</div></div>
+    </div>
+
+    <div class="map-area">
+      <div id="map">
+        <div class="map-loading" id="mapLoading">
+          <div style="font-size:3rem;">🗺️</div>
+          <p>Enter your Google Maps API key above to load the map</p>
+        </div>
+      </div>
+      <div class="map-controls">
+        <button class="map-ctrl" onclick="locateMe()" title="My Location">📍</button>
+        <button class="map-ctrl" onclick="zoomIn()">+</button>
+        <button class="map-ctrl" onclick="zoomOut()">−</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="map-stats-strip">
+    <div class="mss-item">📍 <span><strong id="totalLocs">5</strong> verified locations</span></div>
+    <div class="mss-item">🔒 <span>All locations are <strong>safe & public</strong></span></div>
+    <div class="mss-item">🌿 <span>Supports <strong>SDG 9</strong> sustainable infrastructure</span></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand"><div class="nav-brand" style="color:var(--green-300)"><div class="logo-leaf">🌿</div>UBuddy</div><p class="footer-desc">Sustainable marketplace for UTHM.</p></div>
+    <div class="footer-col"><h4>Explore</h4><ul><li><a href="product_listing.html">Browse Items</a></li><li><a href="map.html">Pickup Map</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><p>© 2025 UBuddy · UTHM FSKTM</p><p>Built with 💚</p></div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="js/main.js"></script>
+<script>
+// Icons for each location
+const LOC_ICONS = ['📚','💻','🏠','☕','🏟️'];
+const LOC_COLORS = ['#2d9e5a','#3ec274','#38bdf8','#f59e0b','#f59e0b'];
+
+let LOCATIONS = [];
+let map = null, markers = [], userLat = null, userLng = null, activeId = null;
+
+// ── Fetch locations from PHP ──
+async function loadLocations() {
+  try {
+    const res  = await fetch('php/get_pickup_locations.php');
+    const data = await res.json();
+    if (data.success) {
+      LOCATIONS = data.locations.map((loc, i) => ({
+        ...loc,
+        lat: parseFloat(loc.latitude),
+        lng: parseFloat(loc.longitude),
+        icon: LOC_ICONS[i] || '📍',
+        pinColor: LOC_COLORS[i] || '#2d9e5a',
+        mapsUrl: `https://www.google.com/maps/dir/?api=1&destination=${loc.latitude},${loc.longitude}`
+      }));
+      document.getElementById('locCount').textContent = LOCATIONS.length + ' verified safe locations on UTHM campus';
+      document.getElementById('totalLocs').textContent = LOCATIONS.length;
+      renderLocList();
+    }
+  } catch (err) {
+    console.error('Failed to load locations:', err);
+    document.getElementById('locList').innerHTML = '<div style="padding:20px;text-align:center;color:#c53030;">Failed to load locations. Is XAMPP running?</div>';
+  }
+}
+
+function loadMapWithKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key || key.length < 20) { showToast('⚠️ Please enter a valid API key'); return; }
+  sessionStorage.setItem('gmaps_key', key);
+  injectGMapsScript(key);
+}
+
+function injectGMapsScript(key) {
+  const old = document.getElementById('gmaps-script');
+  if (old) old.remove();
+  const script = document.createElement('script');
+  script.id  = 'gmaps-script';
+  script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&callback=initMap`;
+  script.async = true; script.defer = true;
+  script.onerror = () => showToast('❌ Invalid API key');
+  document.head.appendChild(script);
+  document.getElementById('mapLoading').innerHTML = '<div class="spinner"></div><p>Loading Google Maps...</p>';
+}
+
+window.initMap = function() {
+  document.getElementById('map').innerHTML = '';
+  map = new google.maps.Map(document.getElementById('map'), {
+    center: { lat: 1.8583, lng: 103.0773 }, zoom: 16,
+    mapTypeControl: false, streetViewControl: false, fullscreenControl: false, zoomControl: false,
+  });
+  LOCATIONS.forEach(loc => {
+    const marker = new google.maps.Marker({
+      position: { lat: loc.lat, lng: loc.lng }, map,
+      title: loc.name,
+      label: { text: loc.icon, fontSize: '16px' },
+      animation: google.maps.Animation.DROP,
+    });
+    marker.addListener('click', () => selectLoc(loc.id));
+    markers.push({ id: loc.id, marker });
+  });
+  document.getElementById('apiBanner').style.display = 'none';
+  showToast('✅ Map loaded!');
+  locateMe();
+};
+
+function selectLoc(id) {
+  activeId = id;
+  const loc = LOCATIONS.find(l => l.id == id);
+  if (!loc) return;
+  if (map) map.panTo({ lat: loc.lat, lng: loc.lng });
+  markers.forEach(m => m.marker.setAnimation && m.marker.setAnimation(null));
+  const m = markers.find(m => m.id == id);
+  if (m) { m.marker.setAnimation(google.maps.Animation.BOUNCE); setTimeout(() => m.marker.setAnimation(null), 1500); }
+  document.querySelectorAll('.loc-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('loc-' + id);
+  if (el) { el.classList.add('active'); el.scrollIntoView({ behavior:'smooth', block:'nearest' }); }
+  showToast('📍 ' + loc.name);
+}
+
+function locateMe() {
+  if (!navigator.geolocation) { showToast('❌ Geolocation not supported'); return; }
+  document.getElementById('userLocText').textContent = 'Detecting...';
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      userLat = pos.coords.latitude; userLng = pos.coords.longitude;
+      document.getElementById('userLocText').textContent = userLat.toFixed(5) + ', ' + userLng.toFixed(5);
+      showToast('✅ Location detected!');
+      updateDistances();
+    },
+    err => { showToast('❌ Could not detect location'); document.getElementById('userLocText').textContent = 'Permission denied'; }
+  );
+}
+
+function updateDistances() {
+  if (!userLat) return;
+  LOCATIONS.forEach(loc => {
+    const distEl = document.getElementById('dist-' + loc.id);
+    if (!distEl) return;
+    const d = haversine(userLat, userLng, loc.lat, loc.lng);
+    distEl.textContent = d < 1 ? Math.round(d*1000) + ' m away' : d.toFixed(1) + ' km away';
+  });
+}
+
+function haversine(lat1, lng1, lat2, lng2) {
+  const R = 6371, dLat = (lat2-lat1)*Math.PI/180, dLng = (lng2-lng1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function zoomIn()  { if (map) map.setZoom(map.getZoom() + 1); }
+function zoomOut() { if (map) map.setZoom(map.getZoom() - 1); }
+function filterLocs(q) { renderLocList(q); }
+
+function renderLocList(filter = '') {
+  const container = document.getElementById('locList');
+  const list = LOCATIONS.filter(l =>
+    l.name.toLowerCase().includes(filter.toLowerCase()) ||
+    (l.description||'').toLowerCase().includes(filter.toLowerCase())
+  );
+  container.innerHTML = list.map(loc => `
+    <div class="loc-item ${activeId == loc.id ? 'active' : ''}" id="loc-${loc.id}" onclick="selectLoc(${loc.id})">
+      <div class="loc-top">
+        <div class="loc-pin-icon" style="background:${loc.pinColor}20;">${loc.icon}</div>
+        <div style="flex:1;">
+          <div class="loc-name">${loc.name}</div>
+          <div class="loc-desc">${loc.description || ''}</div>
+          <div style="font-size:.71rem;color:var(--text-muted);margin-top:4px;" id="dist-${loc.id}">📍 calculating...</div>
+        </div>
+      </div>
+      <div class="loc-actions">
+        <a href="${loc.mapsUrl}" target="_blank" class="loc-btn">📍 Directions</a>
+        <button class="loc-btn primary" onclick="event.stopPropagation();showToast('✅ Pickup set: ${loc.name.replace(/'/g,'')}')">Set Pickup</button>
+      </div>
+    </div>`).join('');
+  updateDistances();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateNavbar();
+  updateCartBadge();
+  loadLocations();
+  const savedKey = sessionStorage.getItem('gmaps_key');
+  if (savedKey) { document.getElementById('apiKeyInput').value = savedKey; injectGMapsScript(savedKey); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About Green Campus – UBuddy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+  <style>
+    .page-wrap { padding-top: var(--nav-h); }
+
+    /* ── HERO ── */
+    .about-hero {
+      min-height: 520px; display: flex; align-items: center;
+      padding: 80px 5%; position: relative; overflow: hidden;
+      background: linear-gradient(160deg, var(--green-900) 0%, var(--green-700) 60%, var(--green-500) 100%);
+    }
+    .about-hero::after {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 70% at 90% 50%, rgba(62,194,116,.18) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 50% at 10% 80%, rgba(0,0,0,.2) 0%, transparent 60%);
+    }
+    .ah-blob { position:absolute; border-radius:50%; filter:blur(70px); opacity:.18; }
+    .ah-blob-1 { width:500px; height:500px; background:var(--green-300); top:-100px; right:-80px; }
+    .ah-blob-2 { width:300px; height:300px; background:#fff; bottom:-80px; left:5%; }
+
+    .about-hero-inner {
+      position: relative; z-index: 1;
+      max-width: 680px;
+    }
+    .about-hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+      border-radius: var(--radius-xl); padding: 6px 16px;
+      font-size: .78rem; font-weight: 600; color: rgba(255,255,255,.9);
+      margin-bottom: 28px; letter-spacing: .04em;
+    }
+    .about-hero-badge .dot { width:7px; height:7px; border-radius:50%; background:var(--green-300); animation:pulse 2s infinite; }
+
+    .about-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800; color: #fff; line-height: 1.1; margin-bottom: 20px;
+    }
+    .about-hero h1 span { color: var(--green-300); }
+    .about-hero p {
+      font-size: 1.05rem; color: rgba(255,255,255,.8);
+      line-height: 1.75; max-width: 560px; margin-bottom: 36px;
+    }
+    .about-hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    /* Floating SDG pills */
+    .sdg-float {
+      position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+      z-index: 1; display: flex; flex-direction: column; gap: 12px;
+    }
+    .sdg-float-pill {
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+      border-radius: var(--radius-xl); padding: 10px 18px;
+      display: flex; align-items: center; gap: 10px;
+      backdrop-filter: blur(6px); animation: floatCard 4s ease-in-out infinite;
+    }
+    .sdg-float-pill:nth-child(2) { animation-delay: -1.3s; }
+    .sdg-float-pill:nth-child(3) { animation-delay: -2.6s; }
+    .sdg-float-pill .sdg-num {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .85rem; color: #fff; flex-shrink: 0;
+    }
+    .sdg-float-pill .sdg-text strong { display:block; color:#fff; font-size:.85rem; font-weight:700; }
+    .sdg-float-pill .sdg-text span  { color:rgba(255,255,255,.65); font-size:.72rem; }
+
+    /* ── MISSION SECTION ── */
+    .mission-section { background: var(--white); padding: 80px 5%; }
+    .mission-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .mission-text h2 {
+      font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800; color: var(--green-900); margin-bottom: 18px; line-height: 1.2;
+    }
+    .mission-text p { color: var(--text-muted); line-height: 1.8; margin-bottom: 16px; font-size: .95rem; }
+    .mission-text .highlight {
+      background: var(--green-50); border-left: 4px solid var(--green-400);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 14px 18px; font-size: .9rem; color: var(--green-800);
+      font-weight: 500; margin: 20px 0; font-style: italic;
+    }
+
+    .mission-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .mstat-card {
+      background: var(--cream); border-radius: var(--radius-lg);
+      border: 1px solid var(--sand); padding: 22px;
+      text-align: center; transition: transform .25s, box-shadow .25s;
+    }
+    .mstat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .mstat-icon  { font-size: 1.8rem; margin-bottom: 8px; }
+    .mstat-num   { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; color: var(--green-600); line-height: 1; }
+    .mstat-label { font-size: .78rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── SDG SECTION ── */
+    .sdg-detail-section { background: var(--cream); padding: 80px 5%; }
+    .sdg-cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px; margin-top: 48px; max-width: 1200px; margin-left: auto; margin-right: auto;
+    }
+    .sdg-detail-card {
+      border-radius: var(--radius-lg); overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform .25s, box-shadow .25s;
+    }
+    .sdg-detail-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); }
+    .sdg-card-top {
+      padding: 28px 24px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .sdg-number-badge {
+      width: 52px; height: 52px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-weight: 800; font-size: 1.2rem;
+      color: #fff; flex-shrink: 0;
+    }
+    .sdg-card-title { font-family: var(--font-display); font-size: 1rem; font-weight: 800; color: #fff; }
+    .sdg-card-sub   { font-size: .78rem; color: rgba(255,255,255,.8); margin-top: 2px; }
+    .sdg-card-body  { background: var(--white); padding: 20px 24px; }
+    .sdg-card-desc  { font-size: .87rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 14px; }
+    .sdg-card-points { list-style: none; }
+    .sdg-card-points li {
+      font-size: .82rem; color: var(--text); padding: 5px 0;
+      border-bottom: 1px solid var(--sand); display: flex; gap: 8px; align-items: flex-start;
+    }
+    .sdg-card-points li:last-child { border-bottom: none; }
+
+    /* ── HOW IT WORKS ── */
+    .how-section-about { background: var(--white); padding: 80px 5%; }
+    .timeline { position: relative; max-width: 700px; margin: 48px auto 0; }
+    .timeline::before {
+      content: ''; position: absolute; left: 28px; top: 0; bottom: 0;
+      width: 2px; background: var(--sand);
+    }
+    .tl-item {
+      display: flex; gap: 24px; margin-bottom: 36px; position: relative;
+    }
+    .tl-dot {
+      width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0;
+      background: var(--green-500); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; box-shadow: 0 0 0 6px var(--green-50);
+      position: relative; z-index: 1;
+    }
+    .tl-content { padding-top: 10px; }
+    .tl-title { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--green-900); margin-bottom: 6px; }
+    .tl-desc  { font-size: .88rem; color: var(--text-muted); line-height: 1.65; }
+
+    /* ── TEAM SECTION ── */
+    .team-section { background: var(--sand); padding: 80px 5%; }
+    .team-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px; margin-top: 48px; max-width: 1000px; margin-left: auto; margin-right: auto;
+    }
+    .team-card {
+      background: var(--white); border-radius: var(--radius-lg);
+      padding: 28px 20px; text-align: center;
+      box-shadow: var(--shadow-sm); border: 1px solid rgba(45,158,90,.08);
+      transition: transform .25s, box-shadow .25s;
+    }
+    .team-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+    .team-avatar {
+      width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 14px;
+      background: var(--green-100); color: var(--green-700);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 1.6rem; font-weight: 800;
+    }
+    .team-name   { font-family: var(--font-display); font-weight: 700; font-size: .95rem; color: var(--green-900); margin-bottom: 4px; }
+    .team-role   { font-size: .78rem; color: var(--text-muted); margin-bottom: 8px; }
+    .team-id     { font-size: .72rem; background: var(--green-100); color: var(--green-700); padding: 3px 10px; border-radius: var(--radius-xl); font-weight: 600; }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--green-800), var(--green-600));
+      padding: 72px 5%; text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-banner::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(62,194,116,.15) 0%, transparent 70%);
+    }
+    .cta-inner { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
+    .cta-banner h2 { font-family:var(--font-display); font-size:clamp(1.6rem,3vw,2.4rem); font-weight:800; color:#fff; margin-bottom:14px; }
+    .cta-banner p  { color:rgba(255,255,255,.8); margin-bottom:32px; font-size:.95rem; line-height:1.7; }
+    .cta-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+
+    @media (max-width: 900px) {
+      .mission-grid { grid-template-columns: 1fr; gap: 40px; }
+      .sdg-float    { display: none; }
+      .about-hero   { min-height: auto; padding: 60px 5%; }
+    }
+    @media (max-width: 640px) {
+      .mission-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand"><div class="logo-leaf">🌿</div>UBuddy</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="product_listing.html">Browse Items</a></li>
+    <li><a href="map.html">Pickup Map</a></li>
+    <li><a href="about.html" class="active">About</a></li>
+    <li><a href="contact_seller.html">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn btn-outline">Login</a>
+    <a href="register.html" class="btn btn-primary">Join Free</a>
+    <a href="cart.html" class="btn btn-icon btn-outline" style="position:relative">
+      🛒<span id="cart-count" style="position:absolute;top:-6px;right:-6px;background:var(--green-500);color:#fff;width:18px;height:18px;border-radius:50%;font-size:.65rem;font-weight:700;display:none;align-items:center;justify-content:center;">0</span>
+    </a>
+  </div>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="product_listing.html" onclick="toggleMenu()">📦 Browse</a>
+  <a href="map.html" onclick="toggleMenu()">📍 Pickup Map</a>
+  <a href="about.html" onclick="toggleMenu()">🌿 About</a>
+  <a href="login.html" onclick="toggleMenu()">🔐 Login</a>
+  <a href="register.html" onclick="toggleMenu()">📝 Register</a>
+</div>
+
+<div class="page-wrap">
+
+  <!-- HERO -->
+  <section class="about-hero">
+    <div class="ah-blob ah-blob-1"></div>
+    <div class="ah-blob ah-blob-2"></div>
+    <div class="about-hero-inner">
+      <div class="about-hero-badge">
+        <span class="dot"></span>
+        BIC31502 Creativity & Innovation · UTHM FSKTM
+      </div>
+      <h1>
+        Building a <span>Greener</span><br>
+        Campus, One Trade<br>
+        at a Time.
+      </h1>
+      <p>
+        UBuddy is UTHM's student-built marketplace for reusable items — textbooks, gadgets, furniture and more. We connect students and lecturers to reduce waste, save money, and support the UN Sustainable Development Goals.
+      </p>
+      <div class="about-hero-cta">
+        <a href="register.html" class="btn btn-primary btn-lg">🌿 Join UBuddy Free</a>
+        <a href="product_listing.html" class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,.5);color:#fff;">Browse Items</a>
+      </div>
+    </div>
+
+    <!-- Floating SDG pills -->
+    <div class="sdg-float">
+      <div class="sdg-float-pill">
+        <div class="sdg-num" style="background:#fd6925;">9</div>
+        <div class="sdg-text"><strong>SDG 9</strong><span>Industry & Innovation</span></div>
+      </div>
+      <div class="sdg-float-pill">
+        <div class="sdg-num" style="background:#bf8b2e;">12</div>
+        <div class="sdg-text"><strong>SDG 12</strong><span>Responsible Consumption</span></div>
+      </div>
+      <div class="sdg-float-pill">
+        <div class="sdg-num" style="background:#3f7e44;">13</div>
+        <div class="sdg-text"><strong>SDG 13</strong><span>Climate Action</span></div>
+      </div>
+      <div class="sdg-float-pill">
+        <div class="sdg-num" style="background:#c5192d;">4</div>
+        <div class="sdg-text"><strong>SDG 4</strong><span>Quality Education</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSION -->
+  <section class="mission-section">
+    <div class="mission-grid">
+      <div class="mission-text">
+        <div class="section-label">Our Mission</div>
+        <h2>Why UBuddy Exists</h2>
+        <p>Every semester, thousands of UTHM students discard perfectly usable textbooks, electronics, and furniture — contributing to growing campus waste. UBuddy was created to change that.</p>
+        <p>By building a trusted digital marketplace exclusively for the UTHM community — open to both <strong>students and lecturers</strong> — we enable responsible item reuse that benefits everyone.</p>
+        <div class="highlight">
+          "Every item that finds a second home saves money, reduces waste, and moves us one step closer to a sustainable campus."
+        </div>
+        <p>Developed as part of BIC31502 Creativity & Innovation, UBuddy directly supports UTHM's Green Campus initiative and contributes to four UN SDGs.</p>
+      </div>
+
+      <div class="mission-stats">
+        <div class="mstat-card">
+          <div class="mstat-icon">📦</div>
+          <div class="mstat-num" id="ms1">0</div>
+          <div class="mstat-label">Items Listed</div>
+        </div>
+        <div class="mstat-card">
+          <div class="mstat-icon">👥</div>
+          <div class="mstat-num" id="ms2">0</div>
+          <div class="mstat-label">Active Users</div>
+        </div>
+        <div class="mstat-card">
+          <div class="mstat-icon">🌍</div>
+          <div class="mstat-num" id="ms3">0</div>
+          <div class="mstat-label">kg CO₂ Saved</div>
+        </div>
+        <div class="mstat-card">
+          <div class="mstat-icon">💰</div>
+          <div class="mstat-num" id="ms4">0</div>
+          <div class="mstat-label">RM Saved by Students</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SDG SECTION -->
+  <section class="sdg-detail-section">
+    <div style="text-align:center; max-width: 600px; margin: 0 auto;">
+      <div class="section-label">Sustainability</div>
+      <h2 class="section-title">Supporting UN SDGs</h2>
+      <p class="section-sub">UBuddy is designed from the ground up to advance four UN Sustainable Development Goals at UTHM.</p>
+    </div>
+
+    <div class="sdg-cards-grid">
+      <div class="sdg-detail-card">
+        <div class="sdg-card-top" style="background:linear-gradient(135deg,#e4511e,#fd6925);">
+          <div class="sdg-number-badge" style="background:rgba(255,255,255,.25);">9</div>
+          <div><div class="sdg-card-title">Industry, Innovation & Infrastructure</div><div class="sdg-card-sub">SDG 9</div></div>
+        </div>
+        <div class="sdg-card-body">
+          <p class="sdg-card-desc">UBuddy builds digital infrastructure for sustainable campus commerce, enabling innovation-driven resource management.</p>
+          <ul class="sdg-card-points">
+            <li>🏗️ Digital marketplace infrastructure</li>
+            <li>💡 Student-driven technology innovation</li>
+            <li>📱 Mobile-accessible platform for all</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sdg-detail-card">
+        <div class="sdg-card-top" style="background:linear-gradient(135deg,#9e6a10,#bf8b2e);">
+          <div class="sdg-number-badge" style="background:rgba(255,255,255,.25);">12</div>
+          <div><div class="sdg-card-title">Responsible Consumption & Production</div><div class="sdg-card-sub">SDG 12</div></div>
+        </div>
+        <div class="sdg-card-body">
+          <p class="sdg-card-desc">Extending the life of products reduces the need for new manufacturing and minimises waste sent to landfill.</p>
+          <ul class="sdg-card-points">
+            <li>♻️ Item reuse over new purchase</li>
+            <li>📉 Reduces campus landfill waste</li>
+            <li>🛒 Circular economy on campus</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sdg-detail-card">
+        <div class="sdg-card-top" style="background:linear-gradient(135deg,#235e34,#3f7e44);">
+          <div class="sdg-number-badge" style="background:rgba(255,255,255,.25);">13</div>
+          <div><div class="sdg-card-title">Climate Action</div><div class="sdg-card-sub">SDG 13</div></div>
+        </div>
+        <div class="sdg-card-body">
+          <p class="sdg-card-desc">Every second-hand trade reduces CO₂ emissions compared to producing a new item. We track and display the impact.</p>
+          <ul class="sdg-card-points">
+            <li>🌍 Carbon footprint tracking per trade</li>
+            <li>🌡️ Reduces manufacturing emissions</li>
+            <li>📊 Green score per user account</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sdg-detail-card">
+        <div class="sdg-card-top" style="background:linear-gradient(135deg,#8f1838,#c5192d);">
+          <div class="sdg-number-badge" style="background:rgba(255,255,255,.25);">4</div>
+          <div><div class="sdg-card-title">Quality Education</div><div class="sdg-card-sub">SDG 4</div></div>
+        </div>
+        <div class="sdg-card-body">
+          <p class="sdg-card-desc">By making textbooks and study materials affordable and accessible, UBuddy reduces financial barriers to education.</p>
+          <ul class="sdg-card-points">
+            <li>📚 Affordable secondhand textbooks</li>
+            <li>🎓 Reduces cost of studying</li>
+            <li>🤝 Peer-to-peer knowledge sharing</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS (timeline) -->
+  <section class="how-section-about">
+    <div style="text-align:center; max-width:600px; margin:0 auto;">
+      <div class="section-label">Platform Flow</div>
+      <h2 class="section-title">How UBuddy Works</h2>
+      <p class="section-sub">From listing to trade — designed to be simple and safe for the UTHM community.</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot">📝</div>
+        <div class="tl-content">
+          <div class="tl-title">Register with UTHM Credentials</div>
+          <div class="tl-desc">Students use their @siswa.uthm.edu.my email and matric number. Lecturers and staff use their @uthm.edu.my staff email and staff ID — ensuring only verified UTHM members join.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">📸</div>
+        <div class="tl-content">
+          <div class="tl-title">List Your Item</div>
+          <div class="tl-desc">Upload photos, set a fair price, choose a condition level, and pick your preferred campus pickup spot. Listings go live instantly.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">💬</div>
+        <div class="tl-content">
+          <div class="tl-title">Connect & Negotiate</div>
+          <div class="tl-desc">Buyers message sellers through the in-app chat. Agree on a price and pickup location — all within the UBuddy platform.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">💳</div>
+        <div class="tl-content">
+          <div class="tl-title">Secure Payment</div>
+          <div class="tl-desc">Pay via Stripe (card), PayPal sandbox, or cash on pickup. All digital payments are SSL-secured. Platform fee: FREE.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🌿</div>
+        <div class="tl-content">
+          <div class="tl-title">Pickup & Go Green!</div>
+          <div class="tl-desc">Meet at a verified campus pickup point. Your Green Score updates after every trade — track your personal environmental impact!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="team-section">
+    <div style="text-align:center; max-width:600px; margin:0 auto 0;">
+      <div class="section-label">The Team</div>
+      <h2 class="section-title">Built by UTHM Students</h2>
+      <p class="section-sub">UBuddy was developed by a team of FSKTM students as part of BIC31502 Creativity & Innovation.</p>
+    </div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">A</div>
+        <div class="team-name">Ahmad Rifqi</div>
+        <div class="team-role">Team Lead · Full Stack</div>
+        <div class="team-id">AF22XXXX · FSKTM</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">F</div>
+        <div class="team-name">Farah Hanis</div>
+        <div class="team-role">UI/UX · Frontend</div>
+        <div class="team-id">FH22XXXX · FSKTM</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">N</div>
+        <div class="team-name">Noor Afiza</div>
+        <div class="team-role">Backend · Database</div>
+        <div class="team-id">NA22XXXX · FSKTM</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">R</div>
+        <div class="team-name">Rifqi Amsyar</div>
+        <div class="team-role">Testing · Documentation</div>
+        <div class="team-id">RA22XXXX · FSKTM</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="cta-banner">
+    <div class="cta-inner">
+      <div class="section-label" style="color:var(--green-300);justify-content:center;">Join the Movement</div>
+      <h2>Ready to Trade Green?</h2>
+      <p>Join hundreds of UTHM students and staff already saving money and reducing waste on campus. It's free, easy, and impactful.</p>
+      <div class="cta-btns">
+        <a href="register.html" class="btn btn-primary btn-lg">🌿 Create Free Account</a>
+        <a href="product_listing.html" class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,.5);color:#fff;">Browse Items First</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand"><div class="nav-brand" style="color:var(--green-300)"><div class="logo-leaf">🌿</div>UBuddy</div><p class="footer-desc">A sustainable digital marketplace for UTHM students and staff.</p></div>
+    <div class="footer-col"><h4>Explore</h4><ul><li><a href="product_listing.html">Browse Items</a></li><li><a href="add_product.html">Sell an Item</a></li><li><a href="map.html">Pickup Map</a></li><li><a href="about.html">About</a></li></ul></div>
+    <div class="footer-col"><h4>Account</h4><ul><li><a href="login.html">Login</a></li><li><a href="register.html">Register</a></li><li><a href="profile.html">My Profile</a></li><li><a href="cart.html">My Cart</a></li></ul></div>
+    <div class="footer-col"><h4>Support</h4><ul><li><a href="contact_seller.html">Contact</a></li><li><a href="#">Help Center</a></li><li><a href="#">Privacy Policy</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 UBuddy · BIC31502 Creativity & Innovation · UTHM FSKTM</p>
+    <p>Built with 💚 for a greener campus</p>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="js/main.js"></script>
+<script>
+  // Animated counters
+  function animCount(id, target, suffix='') {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let n = 0;
+    const step = target / 60;
+    const t = setInterval(() => {
+      n += step;
+      if (n >= target) { n = target; clearInterval(t); }
+      el.textContent = Math.floor(n).toLocaleString() + suffix;
+    }, 16);
+  }
+
+  // Intersection Observer to trigger counters on scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        animCount('ms1', 248);
+        animCount('ms2', 512);
+        animCount('ms3', 134, ' kg');
+        animCount('ms4', 8240);
+        observer.disconnect();
+      }
+    });
+  }, { threshold: .3 });
+
+  const statsEl = document.getElementById('ms1');
+  if (statsEl) observer.observe(statsEl);
+
+  document.addEventListener('DOMContentLoaded', () => updateCartBadge());
+</script>
+</body>
+</html>

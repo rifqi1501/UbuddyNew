@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UBuddy – Reusable Item Trading for UTHM Students</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+</head>
+<body>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="logo-leaf">🌿</div>
+    UBuddy
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="product_listing.html">Browse Items</a></li>
+    <li><a href="map.html">Pickup Map</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact_seller.html">Contact</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <a href="login.html" class="btn btn-outline">Login</a>
+    <a href="register.html" class="btn btn-primary">Join Free</a>
+    <a href="cart.html" class="btn btn-icon btn-outline" title="Cart" style="position:relative">
+      🛒
+      <span id="cart-count" style="
+        position:absolute; top:-6px; right:-6px;
+        background:var(--green-500); color:#fff;
+        width:18px; height:18px; border-radius:50%;
+        font-size:.65rem; font-weight:700;
+        display:none; align-items:center; justify-content:center;
+      ">0</span>
+    </a>
+  </div>
+
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="product_listing.html" onclick="toggleMenu()">📦 Browse Items</a>
+  <a href="add_product.html" onclick="toggleMenu()">➕ Sell Item</a>
+  <a href="map.html" onclick="toggleMenu()">📍 Pickup Map</a>
+  <a href="about.html" onclick="toggleMenu()">🌿 About</a>
+  <a href="login.html" onclick="toggleMenu()">🔐 Login</a>
+  <a href="register.html" onclick="toggleMenu()">📝 Register</a>
+</div>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      SDG 9 · Green Campus Initiative · UTHM
+    </div>
+
+    <h1>
+      Trade Smart.<br>
+      Live <span class="accent">Green</span>.<br>
+      Save More.
+    </h1>
+
+    <p>
+      UBuddy connects UTHM students to buy and sell reusable items —
+      textbooks, gadgets, furniture & more. Zero waste, maximum value.
+    </p>
+
+    <div class="hero-cta">
+      <a href="product_listing.html" class="btn btn-primary btn-lg">🔍 Browse Items</a>
+      <a href="add_product.html" class="btn btn-outline btn-lg">➕ Sell My Item</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num" id="stat-items">0</div>
+        <div class="stat-label">Items Listed</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="stat-users">0</div>
+        <div class="stat-label">Active Students</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="stat-co2">0</div>
+        <div class="stat-label">kg CO₂ Saved</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating product preview -->
+  <div class="hero-visual">
+    <div class="product-grid-preview">
+      <div class="mini-card">
+        <div class="mini-card-img">📚</div>
+        <div class="mini-card-name">Calculus Textbook</div>
+        <div class="mini-card-price">RM 25</div>
+        <div class="mini-card-badge">Good Condition</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-card-img">💻</div>
+        <div class="mini-card-name">USB-C Hub</div>
+        <div class="mini-card-price">RM 40</div>
+        <div class="mini-card-badge">Like New</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-card-img">🎒</div>
+        <div class="mini-card-name">Laptop Bag</div>
+        <div class="mini-card-price">RM 18</div>
+        <div class="mini-card-badge">Fair</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-card-img">🪑</div>
+        <div class="mini-card-name">Study Chair</div>
+        <div class="mini-card-price">RM 60</div>
+        <div class="mini-card-badge">Good Condition</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+<section class="how-section">
+  <div class="section-label">How It Works</div>
+  <h2 class="section-title">Simple. Fast. Sustainable.</h2>
+  <p class="section-sub">Three easy steps to buy or sell items within your campus community.</p>
+
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-icon">📝</div>
+      <div class="step-title">Create Account</div>
+      <div class="step-desc">Register with your UTHM student email to join the community.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-icon">📸</div>
+      <div class="step-title">List Your Item</div>
+      <div class="step-desc">Upload photos, set a price, and describe your reusable item.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-icon">🤝</div>
+      <div class="step-title">Connect & Trade</div>
+      <div class="step-desc">Chat with the seller, agree on a pickup point on campus.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <div class="step-icon">🌿</div>
+      <div class="step-title">Go Green!</div>
+      <div class="step-desc">Every trade reduces waste and supports a greener UTHM campus.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FEATURED LISTINGS ═══════════════ -->
+<section>
+  <div class="listings-header">
+    <div>
+      <div class="section-label">Fresh Listings</div>
+      <h2 class="section-title">Recently Added Items</h2>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterItems('all', this)">All</button>
+      <button class="filter-tab" onclick="filterItems('books', this)">📚 Books</button>
+      <button class="filter-tab" onclick="filterItems('gadgets', this)">💻 Gadgets</button>
+      <button class="filter-tab" onclick="filterItems('furniture', this)">🪑 Furniture</button>
+      <button class="filter-tab" onclick="filterItems('others', this)">📦 Others</button>
+    </div>
+  </div>
+
+  <div class="listings-grid" id="listingsGrid">
+    <!-- Cards injected by JS -->
+  </div>
+
+  <div style="text-align:center; margin-top:48px;">
+    <a href="product_listing.html" class="btn btn-primary btn-lg">View All Items →</a>
+  </div>
+</section>
+
+<!-- ═══════════════ SDG BANNER ═══════════════ -->
+<section class="sdg-section">
+  <div class="section-label">Our Mission</div>
+  <h2 class="section-title">Supporting UN Sustainable Development Goals</h2>
+  <p class="section-sub">
+    Every trade on UBuddy directly contributes to a more sustainable future
+    for our campus and our planet.
+  </p>
+
+  <div class="sdg-badges">
+    <div class="sdg-badge">
+      <div class="sdg-icon">🏭</div>
+      <div class="sdg-label">SDG 9<br>Industry & Innovation</div>
+    </div>
+    <div class="sdg-badge">
+      <div class="sdg-icon">♻️</div>
+      <div class="sdg-label">SDG 12<br>Responsible Consumption</div>
+    </div>
+    <div class="sdg-badge">
+      <div class="sdg-icon">🌍</div>
+      <div class="sdg-label">SDG 13<br>Climate Action</div>
+    </div>
+    <div class="sdg-badge">
+      <div class="sdg-icon">🎓</div>
+      <div class="sdg-label">SDG 4<br>Quality Education</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TESTIMONIALS ═══════════════ -->
+<section class="testi-section">
+  <div class="section-label">Student Reviews</div>
+  <h2 class="section-title">Loved by UTHM Students</h2>
+
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Saved so much money buying second-hand textbooks! The seller was super responsive and we met at the library. 10/10 would recommend."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">A</div>
+        <div>
+          <div class="testi-name">Ahmad Rifqi</div>
+          <div class="testi-role">BIM Year 2 · Buyer</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Sold my old lab coat and calculator within 2 days! Easy to list, fast response. Love how it helps reduce waste on campus."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">F</div>
+        <div>
+          <div class="testi-name">Farah Hanis</div>
+          <div class="testi-role">BIW Year 3 · Seller</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★☆</div>
+      <p class="testi-text">"Great platform for students! Got a barely-used desk lamp for only RM15. The map feature to find pickup spots is really handy."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">N</div>
+        <div>
+          <div class="testi-name">Noor Afiza</div>
+          <div class="testi-role">BIS Year 2 · Buyer</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="nav-brand" style="color:var(--green-300)">
+        <div class="logo-leaf">🌿</div>
+        UBuddy
+      </div>
+      <p class="footer-desc">
+        A sustainable digital marketplace for UTHM students to trade reusable items
+        and support a greener campus community.
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="product_listing.html">Browse Items</a></li>
+        <li><a href="add_product.html">Sell an Item</a></li>
+        <li><a href="map.html">Pickup Locations</a></li>
+        <li><a href="about.html">About Green Campus</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Account</h4>
+      <ul>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="register.html">Register</a></li>
+        <li><a href="profile.html">My Profile</a></li>
+        <li><a href="cart.html">My Cart</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="contact_seller.html">Contact a Seller</a></li>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Report Item</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2025 UBuddy · BIC31502 Creativity & Innovation · UTHM FSKTM</p>
+    <p>Built with 💚 for a greener campus</p>
+  </div>
+</footer>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">✅ Item added to cart!</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>

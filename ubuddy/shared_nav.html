@@ -1,0 +1,63 @@
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="logo-leaf">🌿</div>UBuddy
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="product_listing.html">Browse Items</a></li>
+    <li><a href="map.html">Pickup Map</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact_seller.html">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="profile.html" class="btn btn-outline">👤 Profile</a>
+    <a href="add_product.html" class="btn btn-primary">➕ Sell Item</a>
+    <a href="cart.html" class="btn btn-icon btn-outline" title="Cart" style="position:relative">
+      🛒<span id="cart-count" style="position:absolute;top:-6px;right:-6px;background:var(--green-500);color:#fff;width:18px;height:18px;border-radius:50%;font-size:.65rem;font-weight:700;display:none;align-items:center;justify-content:center;">0</span>
+    </a>
+  </div>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="product_listing.html" onclick="toggleMenu()">📦 Browse Items</a>
+  <a href="add_product.html" onclick="toggleMenu()">➕ Sell Item</a>
+  <a href="map.html" onclick="toggleMenu()">📍 Pickup Map</a>
+  <a href="about.html" onclick="toggleMenu()">🌿 About</a>
+  <a href="profile.html" onclick="toggleMenu()">👤 Profile</a>
+  <a href="cart.html" onclick="toggleMenu()">🛒 Cart</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="nav-brand" style="color:var(--green-300)"><div class="logo-leaf">🌿</div>UBuddy</div>
+      <p class="footer-desc">A sustainable digital marketplace for UTHM students and staff to trade reusable items.</p>
+    </div>
+    <div class="footer-col"><h4>Explore</h4><ul>
+      <li><a href="product_listing.html">Browse Items</a></li>
+      <li><a href="add_product.html">Sell an Item</a></li>
+      <li><a href="map.html">Pickup Locations</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Account</h4><ul>
+      <li><a href="login.html">Login</a></li>
+      <li><a href="register.html">Register</a></li>
+      <li><a href="profile.html">My Profile</a></li>
+      <li><a href="cart.html">My Cart</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Support</h4><ul>
+      <li><a href="contact_seller.html">Contact Seller</a></li>
+      <li><a href="#">Help Center</a></li>
+      <li><a href="#">Report Item</a></li>
+      <li><a href="#">Privacy Policy</a></li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 UBuddy · BIC31502 Creativity & Innovation · UTHM FSKTM</p>
+    <p>Built with 💚 for a greener campus</p>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>

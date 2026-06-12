@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sell an Item – UBuddy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/auth.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+  <style>
+    .page-wrap { padding-top: var(--nav-h); background: var(--cream); min-height: 100vh; }
+
+    .page-hero {
+      background: linear-gradient(135deg, var(--green-800), var(--green-600));
+      padding: 40px 5%;
+      position: relative; overflow: hidden;
+    }
+    .page-hero::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 50% 80% at 90% 50%, rgba(62,194,116,.15) 0%, transparent 70%);
+    }
+    .page-hero-inner { position: relative; z-index: 1; }
+    .page-hero h1 {
+      font-family: var(--font-display); font-size: 1.8rem; font-weight: 800;
+      color: #fff; margin-bottom: 6px;
+    }
+    .page-hero p { color: rgba(255,255,255,.75); font-size: .92rem; }
+
+    .add-layout {
+      display: grid; grid-template-columns: 1fr 360px; gap: 28px;
+      padding: 36px 5%; max-width: 1200px; margin: 0 auto;
+    }
+
+    /* Form card */
+    .form-card {
+      background: var(--white); border-radius: var(--radius-lg);
+      border: 1px solid var(--sand); padding: 32px;
+    }
+    .form-card-title {
+      font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+      color: var(--green-800); margin-bottom: 22px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--sand);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block; font-size: .82rem; font-weight: 700;
+      color: var(--text); margin-bottom: 7px;
+      letter-spacing: .04em; text-transform: uppercase;
+    }
+    .form-label .req { color: #d14343; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--sand); background: var(--cream);
+      font-family: var(--font-body); font-size: .92rem; color: var(--text);
+      outline: none; transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--green-400); background: var(--white);
+      box-shadow: 0 0 0 4px rgba(62,194,116,.1);
+    }
+    .form-input.invalid { border-color: #e5a3a3; }
+    .form-textarea { resize: vertical; min-height: 110px; }
+    .form-select { appearance: none; cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a6655' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center;
+    }
+    .form-hint { font-size: .75rem; color: var(--text-muted); margin-top: 5px; }
+    .form-msg { font-size: .75rem; margin-top: 5px; display: none; font-weight: 600; }
+    .form-msg.show { display: block; }
+    .form-msg.err  { color: #d14343; }
+
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Image upload */
+    .upload-zone {
+      border: 2px dashed var(--sand); border-radius: var(--radius-md);
+      background: var(--cream); padding: 40px 20px; text-align: center;
+      cursor: pointer; transition: all .2s;
+    }
+    .upload-zone:hover, .upload-zone.drag { border-color: var(--green-400); background: var(--green-50); }
+    .upload-zone input { display: none; }
+    .upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .upload-label { font-weight: 600; color: var(--green-700); font-size: .92rem; }
+    .upload-hint { font-size: .78rem; color: var(--text-muted); margin-top: 4px; }
+
+    .img-previews {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;
+    }
+    .img-preview-item {
+      width: 80px; height: 80px; border-radius: var(--radius-md);
+      border: 2px solid var(--sand); position: relative; overflow: hidden;
+      background: var(--green-50);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+    }
+    .img-remove {
+      position: absolute; top: 2px; right: 2px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: #e53e3e; color: #fff; font-size: .65rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; opacity: 0; transition: opacity .2s;
+    }
+    .img-preview-item:hover .img-remove { opacity: 1; }
+
+    /* Condition selector */
+    .condition-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .cond-option { display: none; }
+    .cond-label {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 12px 8px; border-radius: var(--radius-md);
+      border: 1.5px solid var(--sand); cursor: pointer;
+      text-align: center; transition: all .2s; background: var(--white);
+    }
+    .cond-label .cond-emoji { font-size: 1.3rem; }
+    .cond-label .cond-name { font-size: .75rem; font-weight: 600; color: var(--text-muted); }
+    .cond-label .cond-desc { font-size: .68rem; color: var(--text-muted); }
+    .cond-option:checked + .cond-label {
+      border-color: var(--green-400); background: var(--green-50); color: var(--green-700);
+    }
+    .cond-option:checked + .cond-label .cond-name { color: var(--green-700); }
+
+    /* Submit btn */
+    .btn-submit {
+      width: 100%; padding: 15px;
+      background: var(--green-500); color: #fff;
+      border-radius: var(--radius-xl); border: none;
+      font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+      box-shadow: 0 4px 16px rgba(45,158,90,.4);
+      cursor: pointer; transition: all .25s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:hover { background: var(--green-600); transform: translateY(-1px); }
+
+    /* Right sidebar */
+    .add-sidebar {}
+    .tip-card {
+      background: var(--white); border-radius: var(--radius-lg);
+      border: 1px solid var(--sand); padding: 22px; margin-bottom: 16px;
+    }
+    .tip-card h4 {
+      font-family: var(--font-display); font-size: .92rem; font-weight: 700;
+      color: var(--green-800); margin-bottom: 14px;
+    }
+    .tip-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: .83rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5;
+    }
+    .tip-item:last-child { margin-bottom: 0; }
+
+    /* Preview card (live) */
+    .preview-card {
+      background: var(--white); border-radius: var(--radius-lg);
+      border: 1px solid var(--sand); overflow: hidden;
+    }
+    .preview-head {
+      background: var(--green-50); padding: 12px 16px;
+      font-size: .82rem; font-weight: 700; color: var(--green-700);
+      border-bottom: 1px solid var(--sand);
+    }
+    .preview-body { padding: 14px; }
+    .preview-img {
+      width: 100%; aspect-ratio: 4/3; background: var(--green-50);
+      border-radius: var(--radius-md); margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 3rem;
+    }
+    .preview-name { font-weight: 600; font-size: .92rem; margin-bottom: 4px; }
+    .preview-price { color: var(--green-600); font-weight: 700; font-size: 1rem; }
+    .preview-badge {
+      display: inline-block; font-size: .68rem; padding: 2px 8px;
+      border-radius: 20px; background: var(--green-100); color: var(--green-700);
+      margin-top: 6px; font-weight: 600;
+    }
+
+    @media (max-width: 960px) {
+      .add-layout { grid-template-columns: 1fr; }
+      .condition-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand"><div class="logo-leaf">🌿</div>UBuddy</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="product_listing.html">Browse Items</a></li>
+    <li><a href="map.html">Pickup Map</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="profile.html" class="btn btn-outline">👤 Profile</a>
+    <a href="add_product.html" class="btn btn-primary active">➕ Sell Item</a>
+    <a href="cart.html" class="btn btn-icon btn-outline" style="position:relative">
+      🛒<span id="cart-count" style="position:absolute;top:-6px;right:-6px;background:var(--green-500);color:#fff;width:18px;height:18px;border-radius:50%;font-size:.65rem;font-weight:700;display:none;align-items:center;justify-content:center;">0</span>
+    </a>
+  </div>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="product_listing.html" onclick="toggleMenu()">📦 Browse</a>
+  <a href="cart.html" onclick="toggleMenu()">🛒 Cart</a>
+</div>
+
+<div class="page-wrap">
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <h1>➕ List an Item for Sale</h1>
+      <p>Fill in the details below — it takes less than 2 minutes!</p>
+    </div>
+  </div>
+
+  <div class="add-layout">
+    <!-- MAIN FORM -->
+    <div>
+      <form id="addProductForm" novalidate>
+
+        <!-- Section 1: Images -->
+        <div class="form-card" style="margin-bottom:20px;">
+          <div class="form-card-title">📸 Item Photos</div>
+          <div class="upload-zone" id="uploadZone"
+            ondragover="event.preventDefault();this.classList.add('drag')"
+            ondragleave="this.classList.remove('drag')"
+            ondrop="handleDrop(event)"
+            onclick="document.getElementById('fileInput').click()">
+            <input type="file" id="fileInput" multiple accept="image/*" onchange="handleFiles(this.files)"/>
+            <div class="upload-icon">📷</div>
+            <div class="upload-label">Click or drag photos here</div>
+            <div class="upload-hint">Minimum 1 photo · Max 5 photos · JPG, PNG up to 5MB each</div>
+          </div>
+          <div class="img-previews" id="imgPreviews"></div>
+        </div>
+
+        <!-- Section 2: Details -->
+        <div class="form-card" style="margin-bottom:20px;">
+          <div class="form-card-title">📋 Item Details</div>
+
+          <div class="form-group">
+            <label class="form-label" for="itemTitle">Title <span class="req">*</span></label>
+            <input type="text" id="itemTitle" class="form-input" maxlength="100"
+              placeholder="e.g. Calculus Textbook KM1 (Good Condition)"
+              oninput="updatePreview()"/>
+            <div class="form-hint"><span id="titleCount">0</span>/100 characters</div>
+            <div class="form-msg err" id="titleErr">Title is required.</div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="category">Category <span class="req">*</span></label>
+              <select id="category" class="form-select" onchange="updatePreview()">
+                <option value="">Select category...</option>
+                <option value="books">📚 Books & Stationery</option>
+                <option value="gadgets">💻 Gadgets & Electronics</option>
+                <option value="furniture">🪑 Furniture & Decor</option>
+                <option value="clothing">🥼 Clothing & Lab Wear</option>
+                <option value="sports">⚽ Sports & Recreation</option>
+                <option value="others">📦 Others</option>
+              </select>
+              <div class="form-msg err" id="catErr">Please select a category.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="price">Price (RM) <span class="req">*</span></label>
+              <input type="number" id="price" class="form-input" min="1" max="9999"
+                placeholder="0.00" step="0.50" oninput="updatePreview()"/>
+              <div class="form-msg err" id="priceErr">Enter a valid price.</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Condition <span class="req">*</span></label>
+            <div class="condition-grid">
+              <div>
+                <input type="radio" name="condition" id="cond1" value="Like New" class="cond-option" onchange="updatePreview()"/>
+                <label for="cond1" class="cond-label">
+                  <span class="cond-emoji">✨</span>
+                  <span class="cond-name">Like New</span>
+                  <span class="cond-desc">Barely used</span>
+                </label>
+              </div>
+              <div>
+                <input type="radio" name="condition" id="cond2" value="Good" class="cond-option" checked onchange="updatePreview()"/>
+                <label for="cond2" class="cond-label">
+                  <span class="cond-emoji">👍</span>
+                  <span class="cond-name">Good</span>
+                  <span class="cond-desc">Minor wear</span>
+                </label>
+              </div>
+              <div>
+                <input type="radio" name="condition" id="cond3" value="Fair" class="cond-option" onchange="updatePreview()"/>
+                <label for="cond3" class="cond-label">
+                  <span class="cond-emoji">🙂</span>
+                  <span class="cond-name">Fair</span>
+                  <span class="cond-desc">Visible wear</span>
+                </label>
+              </div>
+              <div>
+                <input type="radio" name="condition" id="cond4" value="Poor" class="cond-option" onchange="updatePreview()"/>
+                <label for="cond4" class="cond-label">
+                  <span class="cond-emoji">😐</span>
+                  <span class="cond-name">Poor</span>
+                  <span class="cond-desc">Heavy wear</span>
+                </label>
+              </div>
+            </div>
+            <div class="form-msg err" id="condErr">Please select a condition.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="description">Description <span class="req">*</span></label>
+            <textarea id="description" class="form-textarea" maxlength="500"
+              placeholder="Describe your item — edition, size, any defects, reason for selling..."></textarea>
+            <div class="form-hint"><span id="descCount">0</span>/500 characters</div>
+            <div class="form-msg err" id="descErr">Please add a description.</div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="quantity">Quantity</label>
+              <input type="number" id="quantity" class="form-input" value="1" min="1" max="99"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pickup">Preferred Pickup</label>
+              <select id="pickup" class="form-select">
+                <option value="">Any campus location</option>
+                <option>UTHM Main Library</option>
+                <option>FSKTM Block G Lobby</option>
+                <option>Kolej Kediaman 1</option>
+                <option>DPP Bistari Cafeteria</option>
+                <option>UTHM Multipurpose Hall</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit" id="submitBtn">
+          🌿 List My Item for Sale
+        </button>
+      </form>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="add-sidebar">
+
+      <!-- Live preview -->
+      <div class="preview-card" style="margin-bottom:16px;">
+        <div class="preview-head">👁️ Live Preview</div>
+        <div class="preview-body">
+          <div class="preview-img" id="previewImg">📦</div>
+          <div class="preview-name" id="previewName">Your item title...</div>
+          <div class="preview-price" id="previewPrice">RM —</div>
+          <div class="preview-badge" id="previewCond">Good</div>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="tip-card">
+        <h4>💡 Tips for a Fast Sale</h4>
+        <div class="tip-item">📸 <span>Add at least 3 clear photos from different angles.</span></div>
+        <div class="tip-item">✍️ <span>Be honest about condition — builds trust with buyers.</span></div>
+        <div class="tip-item">💰 <span>Price competitively — check similar items first.</span></div>
+        <div class="tip-item">📍 <span>Choose a convenient campus pickup point.</span></div>
+        <div class="tip-item">⚡ <span>Respond fast to messages to close the deal!</span></div>
+      </div>
+
+      <!-- SDG impact -->
+      <div class="tip-card" style="background:linear-gradient(135deg,var(--green-700),var(--green-500));border:none;">
+        <h4 style="color:#fff;">🌍 Your Green Impact</h4>
+        <p style="font-size:.83rem;color:rgba(255,255,255,.8);line-height:1.6;">
+          Every item you list helps reduce waste on campus. On average, each trade saves <strong style="color:var(--green-300);">2–5 kg of CO₂</strong> emissions compared to buying new.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand"><div class="nav-brand" style="color:var(--green-300)"><div class="logo-leaf">🌿</div>UBuddy</div><p class="footer-desc">Sustainable marketplace for UTHM.</p></div>
+    <div class="footer-col"><h4>Explore</h4><ul><li><a href="product_listing.html">Browse Items</a></li><li><a href="add_product.html">Sell an Item</a></li><li><a href="map.html">Pickup Map</a></li></ul></div>
+    <div class="footer-col"><h4>Account</h4><ul><li><a href="login.html">Login</a></li><li><a href="register.html">Register</a></li><li><a href="profile.html">My Profile</a></li></ul></div>
+    <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Help</a></li><li><a href="#">Privacy</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><p>© 2025 UBuddy · UTHM FSKTM</p><p>Built with 💚</p></div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="js/main.js"></script>
+<script>
+  const catEmojis = { books:'📚', gadgets:'💻', furniture:'🪑', clothing:'🥼', sports:'⚽', others:'📦' };
+  let uploadedImages = [];
+
+  // Live preview
+  function updatePreview() {
+    const title = document.getElementById('itemTitle').value || 'Your item title...';
+    const price = document.getElementById('price').value;
+    const cond  = document.querySelector('.cond-option:checked')?.value || 'Good';
+    const cat   = document.getElementById('category').value;
+
+    document.getElementById('previewName').textContent  = title;
+    document.getElementById('previewPrice').textContent = price ? 'RM ' + parseFloat(price).toFixed(2) : 'RM —';
+    document.getElementById('previewCond').textContent  = cond;
+    if (cat) document.getElementById('previewImg').textContent = catEmojis[cat] || '📦';
+
+    // Char count
+    document.getElementById('titleCount').textContent = document.getElementById('itemTitle').value.length;
+    document.getElementById('descCount').textContent  = document.getElementById('description').value.length;
+  }
+
+  // File upload
+  function handleFiles(files) {
+    for (const file of files) {
+      if (!file.type.startsWith('image/') || uploadedImages.length >= 5) continue;
+      const reader = new FileReader();
+      reader.onload = e => addPreview(e.target.result);
+      reader.readAsDataURL(file);
+      uploadedImages.push(file);
+    }
+  }
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('uploadZone').classList.remove('drag');
+    handleFiles(e.dataTransfer.files);
+  }
+  function addPreview(src) {
+    const box = document.createElement('div');
+    box.className = 'img-preview-item';
+    box.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;"/><div class="img-remove" onclick="removeImg(this.parentElement)">✕</div>`;
+    document.getElementById('imgPreviews').appendChild(box);
+  }
+  function removeImg(el) {
+    el.remove();
+    uploadedImages.pop();
+  }
+
+  // Form validation & submit
+  document.getElementById('addProductForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    let valid = true;
+
+    const title = document.getElementById('itemTitle').value.trim();
+    const cat   = document.getElementById('category').value;
+    const price = parseFloat(document.getElementById('price').value);
+    const desc  = document.getElementById('description').value.trim();
+    const cond  = document.querySelector('.cond-option:checked')?.value;
+
+    const setErr = (id, show) => {
+      document.getElementById(id).classList.toggle('show', show);
+      if (show) valid = false;
+    };
+
+    setErr('titleErr', !title);
+    setErr('catErr',   !cat);
+    setErr('priceErr', !price || price <= 0);
+    setErr('descErr',  desc.length < 10);
+    setErr('condErr',  !cond);
+
+    if (!valid) return;
+
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = '⏳ Listing...';
+    btn.disabled = true;
+
+    const payload = {
+      title, category: cat, price, description: desc, condition: cond,
+      quantity: parseInt(document.getElementById('quantity').value) || 1,
+      pickup: document.getElementById('pickup').value,
+    };
+
+    try {
+      const res  = await fetch('php/add_product.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('🎉 Item listed successfully!');
+        setTimeout(() => { window.location.href = 'product_listing.html'; }, 1500);
+      } else {
+        showToast('❌ Error: ' + (data.message || 'Failed'));
+        btn.textContent = '🌿 List My Item for Sale';
+        btn.disabled = false;
+      }
+    } catch {
+      showToast('🎉 Demo: Item listed!');
+      setTimeout(() => { window.location.href = 'product_listing.html'; }, 1500);
+    }
+  });
+
+  document.getElementById('description').addEventListener('input', updatePreview);
+  document.addEventListener('DOMContentLoaded', () => updateCartBadge());
+</script>
+</body>
+</html>

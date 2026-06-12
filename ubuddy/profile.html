@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Profile – UBuddy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+  <style>
+    .page-wrap { padding-top: var(--nav-h); min-height: 100vh; background: var(--cream); }
+    .profile-hero { background: linear-gradient(135deg, var(--green-800) 0%, var(--green-600) 100%); padding: 48px 5% 80px; position: relative; overflow: hidden; }
+    .profile-hero::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 90% 50%, rgba(62,194,116,.15) 0%, transparent 70%); }
+    .profile-hero-inner { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; }
+    .avatar-img { width: 100px; height: 100px; border-radius: 50%; background: var(--green-100); border: 4px solid rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; font-size: 2.8rem; font-weight: 800; color: var(--green-700); font-family: var(--font-display); }
+    .profile-meta { flex: 1; min-width: 200px; }
+    .profile-role-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25); border-radius: var(--radius-xl); padding: 4px 12px; font-size: .75rem; font-weight: 600; color: rgba(255,255,255,.9); margin-bottom: 10px; }
+    .profile-name { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .profile-sub { font-size: .88rem; color: rgba(255,255,255,.7); margin-bottom: 12px; }
+    .profile-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .profile-tag { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: var(--radius-xl); padding: 4px 12px; font-size: .78rem; color: rgba(255,255,255,.85); }
+    .profile-hero-actions { display: flex; gap: 10px; align-self: flex-start; flex-wrap: wrap; }
+    .btn-edit-profile { background: rgba(255,255,255,.15); border: 1.5px solid rgba(255,255,255,.3); color: #fff; padding: 10px 22px; border-radius: var(--radius-xl); font-weight: 600; font-size: .88rem; cursor: pointer; transition: background .2s; }
+    .btn-edit-profile:hover { background: rgba(255,255,255,.25); }
+    .profile-stats-strip { background: var(--white); border-bottom: 1px solid var(--sand); padding: 0 5%; display: flex; gap: 0; }
+    .pstat { flex: 1; padding: 22px 20px; text-align: center; border-right: 1px solid var(--sand); }
+    .pstat:last-child { border-right: none; }
+    .pstat-num { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--green-600); line-height: 1; }
+    .pstat-label { font-size: .75rem; color: var(--text-muted); margin-top: 4px; }
+    .profile-body { display: grid; grid-template-columns: 260px 1fr; gap: 28px; padding: 32px 5%; max-width: 1200px; margin: 0 auto; }
+    .sidebar-card { background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--sand); overflow: hidden; margin-bottom: 20px; }
+    .sidebar-card-head { padding: 16px 20px; background: var(--green-50); border-bottom: 1px solid var(--sand); font-weight: 700; font-size: .88rem; color: var(--green-700); }
+    .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 13px 20px; font-size: .9rem; color: var(--text-muted); border-bottom: 1px solid var(--sand); font-weight: 500; transition: all .2s; }
+    .sidebar-nav a:last-child { border-bottom: none; }
+    .sidebar-nav a:hover, .sidebar-nav a.active { background: var(--green-50); color: var(--green-700); font-weight: 600; }
+    .tab-bar { display: flex; gap: 4px; margin-bottom: 24px; background: var(--white); border-radius: var(--radius-md); padding: 5px; border: 1px solid var(--sand); width: fit-content; }
+    .tab-btn { padding: 8px 18px; border-radius: var(--radius-sm); border: none; background: transparent; font-size: .88rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all .2s; }
+    .tab-btn.active { background: var(--green-500); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .my-listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .my-listing-card { background: var(--white); border-radius: var(--radius-md); border: 1px solid var(--sand); overflow: hidden; position: relative; }
+    .my-listing-img { aspect-ratio: 4/3; background: var(--green-50); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+    .my-listing-body { padding: 12px; }
+    .my-listing-name { font-weight: 600; font-size: .88rem; margin-bottom: 4px; }
+    .my-listing-price { color: var(--green-600); font-weight: 700; font-size: .9rem; }
+    .my-listing-actions { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--sand); }
+    .btn-sm { flex: 1; padding: 6px; border-radius: var(--radius-sm); font-size: .75rem; font-weight: 600; cursor: pointer; transition: all .2s; }
+    .btn-sm-edit { background: var(--green-50); color: var(--green-600); border: 1px solid var(--green-100); }
+    .btn-sm-del { background: #fff5f5; color: #c53030; border: 1px solid #fed7d7; }
+    .sold-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; pointer-events: none; }
+    .orders-table { width: 100%; border-collapse: collapse; }
+    .orders-table th { text-align: left; padding: 12px 16px; font-size: .78rem; font-weight: 700; color: var(--text-muted); letter-spacing: .06em; text-transform: uppercase; background: var(--cream); border-bottom: 1px solid var(--sand); }
+    .orders-table td { padding: 14px 16px; border-bottom: 1px solid var(--sand); font-size: .88rem; }
+    .order-status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: var(--radius-xl); font-size: .72rem; font-weight: 700; }
+    .status-paid { background: #d1fae5; color: #065f46; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-collected { background: var(--green-100); color: var(--green-700); }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .edit-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .edit-card { background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--sand); padding: 28px; }
+    .edit-card h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--green-800); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--sand); }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: .8rem; font-weight: 700; color: var(--text); margin-bottom: 6px; letter-spacing: .04em; text-transform: uppercase; }
+    .form-input, .form-select { width: 100%; padding: 11px 14px; border-radius: var(--radius-md); border: 1.5px solid var(--sand); background: var(--cream); font-family: var(--font-body); font-size: .9rem; color: var(--text); outline: none; transition: border-color .2s; }
+    .form-input:focus, .form-select:focus { border-color: var(--green-400); background: var(--white); }
+    textarea.form-input { resize: vertical; min-height: 90px; }
+    .loading-state { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: .9rem; }
+    @media (max-width: 860px) { .profile-body { grid-template-columns: 1fr; } .edit-form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand"><div class="logo-leaf">🌿</div>UBuddy</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="product_listing.html">Browse Items</a></li>
+    <li><a href="map.html">Pickup Map</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="profile.html" class="btn btn-outline active">👤 Profile</a>
+    <a href="add_product.html" class="btn btn-primary">➕ Sell Item</a>
+    <a href="cart.html" class="btn btn-icon btn-outline" style="position:relative">
+      🛒<span id="cart-count" style="position:absolute;top:-6px;right:-6px;background:var(--green-500);color:#fff;width:18px;height:18px;border-radius:50%;font-size:.65rem;font-weight:700;display:none;align-items:center;justify-content:center;">0</span>
+    </a>
+  </div>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="product_listing.html" onclick="toggleMenu()">📦 Browse</a>
+  <a href="add_product.html" onclick="toggleMenu()">➕ Sell Item</a>
+  <a href="cart.html" onclick="toggleMenu()">🛒 Cart</a>
+</div>
+
+<div class="page-wrap">
+  <div class="profile-hero">
+    <div class="profile-hero-inner">
+      <div class="avatar-img" id="avatarEl">?</div>
+      <div class="profile-meta">
+        <div class="profile-role-badge" id="roleBadge">🎓 Student</div>
+        <div class="profile-name" id="profileName">Loading...</div>
+        <div class="profile-sub" id="profileSub">...</div>
+        <div class="profile-tags">
+          <span class="profile-tag" id="tagYear">...</span>
+          <span class="profile-tag" id="tagRating">⭐ ...</span>
+          <span class="profile-tag">🌿 Green Trader</span>
+        </div>
+      </div>
+      <div class="profile-hero-actions">
+        <button class="btn-edit-profile" onclick="switchTab('edit')">✏️ Edit Profile</button>
+        <a href="add_product.html" class="btn btn-primary">➕ Sell Item</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-stats-strip">
+    <div class="pstat"><div class="pstat-num" id="statListed">-</div><div class="pstat-label">Items Listed</div></div>
+    <div class="pstat"><div class="pstat-num" id="statSold">-</div><div class="pstat-label">Items Sold</div></div>
+    <div class="pstat"><div class="pstat-num" id="statBought">-</div><div class="pstat-label">Purchases</div></div>
+    <div class="pstat"><div class="pstat-num" id="statRating">-</div><div class="pstat-label">Avg Rating</div></div>
+  </div>
+
+  <div class="profile-body">
+    <aside class="profile-sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-card-head">📋 My Account</div>
+        <nav class="sidebar-nav">
+          <a href="#" class="active" onclick="switchTab('listings');return false;">📦 My Listings <span style="margin-left:auto;opacity:.4;">›</span></a>
+          <a href="#" onclick="switchTab('orders');return false;">🛍️ My Orders <span style="margin-left:auto;opacity:.4;">›</span></a>
+          <a href="#" onclick="switchTab('edit');return false;">✏️ Edit Profile <span style="margin-left:auto;opacity:.4;">›</span></a>
+          <a href="cart.html">🛒 My Cart <span style="margin-left:auto;opacity:.4;">›</span></a>
+          <a href="#" style="color:#c53030;" onclick="logoutUser();return false;">🚪 Logout <span style="margin-left:auto;opacity:.4;">›</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="profile-main">
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab-listings" onclick="switchTab('listings')">📦 My Listings</button>
+        <button class="tab-btn" id="tab-orders" onclick="switchTab('orders')">🛍️ Orders</button>
+        <button class="tab-btn" id="tab-edit" onclick="switchTab('edit')">✏️ Edit Profile</button>
+      </div>
+
+      <!-- Listings Tab -->
+      <div class="tab-panel active" id="panel-listings">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <h2 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--green-900);">My Listings</h2>
+          <a href="add_product.html" class="btn btn-primary" style="font-size:.85rem;padding:9px 20px;">➕ Add New Item</a>
+        </div>
+        <div class="my-listings-grid" id="myListingsGrid"><div class="loading-state">Loading listings...</div></div>
+      </div>
+
+      <!-- Orders Tab -->
+      <div class="tab-panel" id="panel-orders">
+        <h2 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--green-900);margin-bottom:20px;">Purchase History</h2>
+        <div style="background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--sand);overflow:hidden;">
+          <table class="orders-table">
+            <thead><tr><th>Order ID</th><th>Items</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="ordersBody"><tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted);">Loading orders...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Edit Tab -->
+      <div class="tab-panel" id="panel-edit">
+        <h2 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--green-900);margin-bottom:20px;">Edit Profile</h2>
+        <div class="edit-form-grid">
+          <div class="edit-card">
+            <h3>👤 Personal Information</h3>
+            <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-input" id="editFirst"/></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-input" id="editLast"/></div>
+            <div class="form-group"><label class="form-label">Phone</label><input type="tel" class="form-input" id="editPhone"/></div>
+            <div class="form-group"><label class="form-label">Bio</label><textarea class="form-input" id="editBio" placeholder="Tell others about yourself..."></textarea></div>
+            <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+          </div>
+          <div class="edit-card">
+            <h3>🎓 Academic Info</h3>
+            <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="editEmail" readonly style="opacity:.6;cursor:not-allowed;"/></div>
+            <div class="form-group"><label class="form-label">Matric No</label><input type="text" class="form-input" id="editMatric" readonly style="opacity:.6;cursor:not-allowed;"/></div>
+            <div class="form-group"><label class="form-label">Faculty</label><input type="text" class="form-input" id="editFaculty" readonly style="opacity:.6;cursor:not-allowed;"/></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand"><div class="nav-brand" style="color:var(--green-300)"><div class="logo-leaf">🌿</div>UBuddy</div><p class="footer-desc">Sustainable marketplace for UTHM.</p></div>
+    <div class="footer-col"><h4>Explore</h4><ul><li><a href="product_listing.html">Browse Items</a></li><li><a href="add_product.html">Sell an Item</a></li></ul></div>
+    <div class="footer-col"><h4>Account</h4><ul><li><a href="login.html">Login</a></li><li><a href="profile.html">My Profile</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><p>© 2025 UBuddy · UTHM FSKTM</p><p>Built with 💚</p></div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="js/main.js"></script>
+<script>
+  // ── Fetch profile from PHP ──
+  async function loadProfile() {
+    try {
+      const res  = await fetch('php/get_profile.php');
+      const data = await res.json();
+
+      if (!data.success) {
+        if (data.redirect) window.location.href = data.redirect;
+        return;
+      }
+
+      const u = data.user;
+
+      // Hero
+      document.getElementById('avatarEl').textContent   = u.first_name[0];
+      document.getElementById('profileName').textContent = u.first_name + ' ' + u.last_name;
+      document.getElementById('profileSub').textContent  = u.email + ' · Matric: ' + u.matric_no;
+      document.getElementById('roleBadge').textContent   = '🎓 Student · ' + u.faculty;
+      document.getElementById('tagYear').textContent     = 'Year ' + u.year_study;
+      document.getElementById('tagRating').textContent   = '⭐ ' + parseFloat(u.rating).toFixed(1);
+
+      // Stats
+      document.getElementById('statListed').textContent = data.listings.length;
+      document.getElementById('statSold').textContent   = u.total_sold;
+      document.getElementById('statBought').textContent = u.total_bought;
+      document.getElementById('statRating').textContent = '⭐ ' + parseFloat(u.rating).toFixed(1);
+
+      // Edit form
+      document.getElementById('editFirst').value  = u.first_name;
+      document.getElementById('editLast').value   = u.last_name;
+      document.getElementById('editPhone').value  = u.phone;
+      document.getElementById('editBio').value    = u.bio || '';
+      document.getElementById('editEmail').value  = u.email;
+      document.getElementById('editMatric').value = u.matric_no;
+      document.getElementById('editFaculty').value= u.faculty;
+
+      // Listings
+      renderListings(data.listings);
+
+      // Orders
+      renderOrders(data.orders);
+
+    } catch (err) {
+      console.error('Profile load error:', err);
+    }
+  }
+
+  function renderListings(listings) {
+    const grid = document.getElementById('myListingsGrid');
+    if (!listings.length) {
+      grid.innerHTML = '<div class="loading-state">No listings yet. <a href="add_product.html">Add your first item!</a></div>';
+      return;
+    }
+    grid.innerHTML = listings.map(p => `
+      <div class="my-listing-card">
+        <div class="my-listing-img">${p.emoji || '📦'}</div>
+        <div class="my-listing-body">
+          <div class="my-listing-name">${p.title}</div>
+          <div class="my-listing-price">RM ${parseFloat(p.price).toFixed(2)}</div>
+        </div>
+        <div class="my-listing-actions">
+          <button class="btn-sm btn-sm-edit" onclick="showToast('✏️ Edit coming soon!')">Edit</button>
+          <button class="btn-sm btn-sm-del" onclick="showToast('🗑️ Delete coming soon!')">Delete</button>
+        </div>
+        ${p.is_sold ? '<div class="sold-overlay">SOLD</div>' : ''}
+      </div>`).join('');
+  }
+
+  function renderOrders(orders) {
+    const tbody = document.getElementById('ordersBody');
+    if (!orders.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted);">No orders yet.</td></tr>';
+      return;
+    }
+    const statusClass = { pending:'status-pending', paid:'status-paid', collected:'status-collected', cancelled:'status-cancelled' };
+    tbody.innerHTML = orders.map(o => `
+      <tr>
+        <td style="font-weight:700;color:var(--green-600);">#UB-${o.id}</td>
+        <td>${o.item_count} item(s)</td>
+        <td style="color:var(--text-muted);">${new Date(o.created_at).toLocaleDateString('en-MY')}</td>
+        <td style="font-weight:700;">RM ${parseFloat(o.total_amount).toFixed(2)}</td>
+        <td><span class="order-status ${statusClass[o.status] || ''}">${o.status}</span></td>
+      </tr>`).join('');
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+  }
+
+  function saveProfile() {
+    showToast('✅ Profile updated! (coming soon)');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateNavbar();
+    updateCartBadge();
+    loadProfile();
+  });
+</script>
+</body>
+</html>

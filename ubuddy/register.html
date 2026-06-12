@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register – UBuddy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/auth.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+</head>
+<body>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="logo-leaf">🌿</div>
+    UBuddy
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="product_listing.html">Browse Items</a></li>
+    <li><a href="map.html">Pickup Map</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact_seller.html">Contact</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <a href="login.html" class="btn btn-outline">Login</a>
+    <a href="register.html" class="btn btn-primary">Join Free</a>
+    <a href="cart.html" class="btn btn-icon btn-outline" title="Cart" style="position:relative">
+      🛒
+      <span id="cart-count" style="
+        position:absolute; top:-6px; right:-6px;
+        background:var(--green-500); color:#fff;
+        width:18px; height:18px; border-radius:50%;
+        font-size:.65rem; font-weight:700;
+        display:none; align-items:center; justify-content:center;
+      ">0</span>
+    </a>
+  </div>
+
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="product_listing.html" onclick="toggleMenu()">📦 Browse Items</a>
+  <a href="add_product.html" onclick="toggleMenu()">➕ Sell Item</a>
+  <a href="map.html" onclick="toggleMenu()">📍 Pickup Map</a>
+  <a href="about.html" onclick="toggleMenu()">🌿 About</a>
+  <a href="login.html" onclick="toggleMenu()">🔐 Login</a>
+  <a href="register.html" onclick="toggleMenu()">📝 Register</a>
+</div>
+
+<!-- ═══════════════ AUTH ═══════════════ -->
+<main class="auth-wrap">
+
+  <!-- Brand panel -->
+  <aside class="auth-aside">
+    <div class="aside-blob aside-blob-1"></div>
+    <div class="aside-blob aside-blob-2"></div>
+
+    <div class="aside-inner">
+      <div class="aside-badge">
+        <span class="dot"></span>
+        SDG 12 · Responsible Consumption
+      </div>
+
+      <h2>Join the <span class="accent">green</span> movement</h2>
+      <p class="aside-sub">
+        Create a free account with your UTHM student email and start trading
+        reusable items with your campus community today.
+      </p>
+
+      <div class="aside-feats">
+        <div class="aside-feat">
+          <div class="fi">🎓</div>
+          <div>
+            <div class="ft">Students only</div>
+            <div class="fd">Verified @siswa.uthm.edu.my accounts</div>
+          </div>
+        </div>
+        <div class="aside-feat">
+          <div class="fi">💸</div>
+          <div>
+            <div class="ft">100% free to join</div>
+            <div class="fd">No fees to list or buy items</div>
+          </div>
+        </div>
+        <div class="aside-feat">
+          <div class="fi">🌍</div>
+          <div>
+            <div class="ft">Lower your footprint</div>
+            <div class="fd">Every trade cuts campus waste</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Form panel -->
+  <section class="auth-main">
+    <div class="auth-card">
+      <div class="auth-head">
+        <span class="eyebrow">Create Account</span>
+        <h1>Register as a UTHM student</h1>
+        <p>It only takes a minute. Fields marked <span style="color:#d14343">*</span> are required.</p>
+      </div>
+
+      <!-- TODO (backend): change action to register.php, method POST -->
+      <form id="registerForm" method="post" action="#" autocomplete="on">
+
+        <!-- Name -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="first_name">First name <span class="req">*</span></label>
+            <div class="input-shell">
+              <span class="ico">👤</span>
+              <input class="form-input" type="text" id="first_name" name="first_name"
+                     placeholder="Ahmad" required maxlength="60" autocomplete="given-name"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="last_name">Last name <span class="req">*</span></label>
+            <div class="input-shell">
+              <span class="ico">👤</span>
+              <input class="form-input" type="text" id="last_name" name="last_name"
+                     placeholder="Rifqi" required maxlength="60" autocomplete="family-name"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label class="form-label" for="email">UTHM Email <span class="req">*</span></label>
+          <div class="input-shell">
+            <span class="ico">✉️</span>
+            <input class="form-input" type="email" id="email" name="email"
+                   placeholder="you@siswa.uthm.edu.my" required autocomplete="email"
+                   pattern="[A-Za-z0-9._%+\-]+@siswa\.uthm\.edu\.my"
+                   title="Use your @siswa.uthm.edu.my student email"/>
+          </div>
+          <div class="form-hint">Must end with @siswa.uthm.edu.my</div>
+        </div>
+
+        <!-- Matric + Phone -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="matric_no">Matric No <span class="req">*</span></label>
+            <div class="input-shell">
+              <span class="ico">🪪</span>
+              <input class="form-input" type="text" id="matric_no" name="matric_no"
+                     placeholder="AB220001" required
+                     pattern="[A-Za-z]{2}[0-9]{6}"
+                     title="2 letters followed by 6 digits, e.g. AB220001"
+                     style="text-transform:uppercase"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone <span class="req">*</span></label>
+            <div class="input-shell">
+              <span class="ico">📱</span>
+              <input class="form-input" type="tel" id="phone" name="phone"
+                     placeholder="011-12345678" required autocomplete="tel"
+                     pattern="01[0-9]-?[0-9]{7,8}"
+                     title="Malaysian mobile, e.g. 011-12345678"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Faculty + Year -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="faculty">Faculty <span class="req">*</span></label>
+            <div class="input-shell">
+              <span class="ico">🏛️</span>
+              <select class="form-select" id="faculty" name="faculty" required>
+                <option value="" disabled selected>Select faculty</option>
+                <option value="FSKTM">FSKTM — Computing &amp; IT</option>
+                <option value="FKEE">FKEE — Electrical &amp; Electronic</option>
+                <option value="FKMP">FKMP — Mechanical &amp; Manufacturing</option>
+                <option value="FKAAB">FKAAB — Civil &amp; Built Environment</option>
+                <option value="FPTP">FPTP — Technology Management &amp; Business</option>
+                <option value="FPTV">FPTV — Technical &amp; Vocational</option>
+                <option value="FAST">FAST — Applied Sciences &amp; Tech</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="year_study">Year of study <span class="req">*</span></label>
+            <div class="input-shell">
+              <span class="ico">📅</span>
+              <select class="form-select" id="year_study" name="year_study" required>
+                <option value="" disabled selected>Select year</option>
+                <option value="1">Year 1</option>
+                <option value="2">Year 2</option>
+                <option value="3">Year 3</option>
+                <option value="4">Year 4</option>
+                <option value="5">Postgraduate</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label class="form-label" for="password">Password <span class="req">*</span></label>
+          <div class="input-shell has-toggle">
+            <span class="ico">🔒</span>
+            <input class="form-input" type="password" id="password" name="password"
+                   placeholder="At least 8 characters" required minlength="8" autocomplete="new-password"/>
+            <button type="button" class="pw-toggle" data-target="password" aria-label="Show password">👁</button>
+          </div>
+          <div class="pw-meter">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="pw-strength-text" id="pwStrength"></div>
+        </div>
+
+        <!-- Confirm password -->
+        <div class="form-group">
+          <label class="form-label" for="confirm">Confirm password <span class="req">*</span></label>
+          <div class="input-shell has-toggle">
+            <span class="ico">🔒</span>
+            <input class="form-input" type="password" id="confirm" name="confirm"
+                   placeholder="Re-type your password" required autocomplete="new-password"/>
+            <button type="button" class="pw-toggle" data-target="confirm" aria-label="Show password">👁</button>
+          </div>
+          <div class="form-msg" id="matchMsg"></div>
+        </div>
+
+        <!-- Terms -->
+        <div class="check-row">
+          <label class="check">
+            <input type="checkbox" id="terms" name="terms" value="1" required/>
+            I agree to the <a href="#" class="link-green">Terms &amp; Privacy Policy</a>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Create Account →</button>
+      </form>
+
+      <div class="auth-foot">
+        Already have an account? <a href="login.html">Log in</a>
+      </div>
+
+      <div class="auth-note">🔒 We store passwords hashed (bcrypt), never in plain text</div>
+    </div>
+  </section>
+</main>
+
+<!-- ═══════════════ SLIM FOOTER ═══════════════ -->
+<footer class="auth-mini-foot">
+  <p>© 2025 UBuddy · BIC31502 Creativity &amp; Innovation · UTHM FSKTM</p>
+  <p><a href="index.html">← Back to Home</a></p>
+</footer>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">✅ Done!</div>
+
+<script src="js/main.js"></script>
+<script>
+  /* ── Show / hide password (works for both fields) ── */
+  document.querySelectorAll('.pw-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈' : '👁';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  });
+
+  /* ── Live password strength meter ── */
+  const pw       = document.getElementById('password');
+  const bars     = document.querySelectorAll('.pw-meter span');
+  const strText  = document.getElementById('pwStrength');
+  const LEVELS = [
+    { label: '',        color: '' },
+    { label: 'Weak',    color: '#d14343' },
+    { label: 'Fair',    color: '#e0a106' },
+    { label: 'Good',    color: 'var(--green-400)' },
+    { label: 'Strong',  color: 'var(--green-600)' },
+  ];
+
+  function scorePassword(v) {
+    let s = 0;
+    if (v.length >= 8) s++;
+    if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++;
+    if (/[0-9]/.test(v)) s++;
+    if (/[^A-Za-z0-9]/.test(v)) s++;
+    return v ? s : 0;
+  }
+
+  pw.addEventListener('input', () => {
+    const score = scorePassword(pw.value);
+    const level = LEVELS[score];
+    bars.forEach((bar, i) => {
+      bar.style.background = i < score ? level.color : 'var(--sand)';
+    });
+    strText.textContent = level.label;
+    strText.style.color = level.color;
+    checkMatch();
+  });
+
+  /* ── Confirm-password match check ── */
+  const confirm  = document.getElementById('confirm');
+  const matchMsg = document.getElementById('matchMsg');
+
+  function checkMatch() {
+    if (!confirm.value) {
+      matchMsg.className = 'form-msg';
+      confirm.classList.remove('invalid');
+      return true;
+    }
+    const ok = confirm.value === pw.value;
+    matchMsg.textContent = ok ? '✓ Passwords match' : '✗ Passwords do not match';
+    matchMsg.className = 'form-msg show ' + (ok ? 'ok' : 'err');
+    confirm.classList.toggle('invalid', !ok);
+    return ok;
+  }
+  confirm.addEventListener('input', checkMatch);
+
+  /* ── Force matric to uppercase as user types ── */
+  const matric = document.getElementById('matric_no');
+  matric.addEventListener('input', () => { matric.value = matric.value.toUpperCase(); });
+
+  /* ── Submit → register.php ── */
+  document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // Password match check first
+    if (!checkMatch()) {
+      document.getElementById('confirm').focus();
+      return;
+    }
+
+    const btn  = e.target.querySelector('[type="submit"]');
+    const orig = btn.textContent;
+    btn.disabled    = true;
+    btn.textContent = 'Creating account...';
+
+    // Clear old inline error
+    document.getElementById('registerError')?.remove();
+
+    try {
+      const res  = await fetch('php/register.php', {
+        method: 'POST',
+        body:   new FormData(e.target)
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        showToast('🎉 ' + data.message);
+        localStorage.setItem('ubuddy_user', JSON.stringify(data.user));
+        setTimeout(() => window.location.href = data.redirect, 1200);
+      } else {
+        showRegError(data.message);
+        btn.disabled    = false;
+        btn.textContent = orig;
+      }
+    } catch (err) {
+      showRegError('Ralat sambungan. Pastikan XAMPP dan Apache aktif.');
+      btn.disabled    = false;
+      btn.textContent = orig;
+    }
+  });
+
+  function showRegError(msg) {
+    document.getElementById('registerError')?.remove();
+    const div = document.createElement('div');
+    div.id = 'registerError';
+    div.style.cssText = `
+      background:#fff5f5; border:1px solid #fed7d7; color:#c53030;
+      border-radius:10px; padding:12px 16px; font-size:.88rem;
+      font-weight:600; margin-bottom:16px; display:flex; gap:8px;
+    `;
+    div.innerHTML = '⚠️ ' + msg;
+    document.querySelector('.auth-head').insertAdjacentElement('afterend', div);
+    div.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+</script>
+</body>
+</html>

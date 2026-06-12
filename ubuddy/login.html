@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – UBuddy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/auth.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+</head>
+<body>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="logo-leaf">🌿</div>
+    UBuddy
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="product_listing.html">Browse Items</a></li>
+    <li><a href="map.html">Pickup Map</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact_seller.html">Contact</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <a href="login.html" class="btn btn-outline">Login</a>
+    <a href="register.html" class="btn btn-primary">Join Free</a>
+    <a href="cart.html" class="btn btn-icon btn-outline" title="Cart" style="position:relative">
+      🛒
+      <span id="cart-count" style="
+        position:absolute; top:-6px; right:-6px;
+        background:var(--green-500); color:#fff;
+        width:18px; height:18px; border-radius:50%;
+        font-size:.65rem; font-weight:700;
+        display:none; align-items:center; justify-content:center;
+      ">0</span>
+    </a>
+  </div>
+
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="product_listing.html" onclick="toggleMenu()">📦 Browse Items</a>
+  <a href="add_product.html" onclick="toggleMenu()">➕ Sell Item</a>
+  <a href="map.html" onclick="toggleMenu()">📍 Pickup Map</a>
+  <a href="about.html" onclick="toggleMenu()">🌿 About</a>
+  <a href="login.html" onclick="toggleMenu()">🔐 Login</a>
+  <a href="register.html" onclick="toggleMenu()">📝 Register</a>
+</div>
+
+<!-- ═══════════════ AUTH ═══════════════ -->
+<main class="auth-wrap">
+
+  <!-- Brand panel -->
+  <aside class="auth-aside">
+    <div class="aside-blob aside-blob-1"></div>
+    <div class="aside-blob aside-blob-2"></div>
+
+    <div class="aside-inner">
+      <div class="aside-badge">
+        <span class="dot"></span>
+        Green Campus Initiative · UTHM
+      </div>
+
+      <h2>Welcome back to <span class="accent">UBuddy</span></h2>
+      <p class="aside-sub">
+        Log in to keep buying and selling reusable items across campus —
+        and keep your carbon footprint low.
+      </p>
+
+      <div class="aside-feats">
+        <div class="aside-feat">
+          <div class="fi">♻️</div>
+          <div>
+            <div class="ft">248+ items kept in use</div>
+            <div class="fd">Less waste, more value for students</div>
+          </div>
+        </div>
+        <div class="aside-feat">
+          <div class="fi">🤝</div>
+          <div>
+            <div class="ft">512 active students</div>
+            <div class="fd">A trusted, verified UTHM community</div>
+          </div>
+        </div>
+        <div class="aside-feat">
+          <div class="fi">📍</div>
+          <div>
+            <div class="ft">Safe campus pickup</div>
+            <div class="fd">Meet at known spots near you</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Form panel -->
+  <section class="auth-main">
+    <div class="auth-card">
+      <div class="auth-head">
+        <span class="eyebrow">Sign In</span>
+        <h1>Log in to your account</h1>
+        <p>Use your UTHM student credentials to continue.</p>
+      </div>
+
+      <!-- TODO (backend): change action to login.php, method POST -->
+      <form id="loginForm" method="post" action="#" autocomplete="on">
+
+        <div class="form-group">
+          <label class="form-label" for="email">UTHM Email <span class="req">*</span></label>
+          <div class="input-shell">
+            <span class="ico">✉️</span>
+            <input class="form-input" type="email" id="email" name="email"
+                   placeholder="you@siswa.uthm.edu.my" required autocomplete="username"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password <span class="req">*</span></label>
+          <div class="input-shell has-toggle">
+            <span class="ico">🔒</span>
+            <input class="form-input" type="password" id="password" name="password"
+                   placeholder="••••••••" required minlength="8" autocomplete="current-password"/>
+            <button type="button" class="pw-toggle" data-target="password" aria-label="Show password">👁</button>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <label class="check">
+            <input type="checkbox" name="remember" value="1"/>
+            Remember me
+          </label>
+          <a href="#" class="link-green">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Log In →</button>
+      </form>
+
+      <div class="auth-foot">
+        New to UBuddy? <a href="register.html">Create an account</a>
+      </div>
+
+      <div class="auth-note">🔒 Your login is encrypted over HTTPS</div>
+    </div>
+  </section>
+</main>
+
+<!-- ═══════════════ SLIM FOOTER ═══════════════ -->
+<footer class="auth-mini-foot">
+  <p>© 2025 UBuddy · BIC31502 Creativity &amp; Innovation · UTHM FSKTM</p>
+  <p><a href="index.html">← Back to Home</a></p>
+</footer>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">✅ Done!</div>
+
+<script src="js/main.js"></script>
+<script>
+  /* ── Show / hide password ── */
+  document.querySelectorAll('.pw-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈' : '👁';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  });
+
+  /* ── Submit → login.php ── */
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn  = e.target.querySelector('[type="submit"]');
+    const orig = btn.textContent;
+    btn.disabled    = true;
+    btn.textContent = 'Logging in...';
+
+    // Clear old inline error if any
+    document.getElementById('loginError')?.remove();
+
+    try {
+      const res  = await fetch('php/login.php', {
+        method: 'POST',
+        body:   new FormData(e.target)
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        showToast('✅ ' + data.message);
+        // Store basic user info in localStorage for navbar use
+        localStorage.setItem('ubuddy_user', JSON.stringify(data.user));
+        setTimeout(() => window.location.href = data.redirect, 1000);
+      } else {
+        showInlineError(data.message);
+        btn.disabled    = false;
+        btn.textContent = orig;
+      }
+    } catch (err) {
+      showInlineError('Ralat sambungan. Pastikan XAMPP dan Apache aktif.');
+      btn.disabled    = false;
+      btn.textContent = orig;
+    }
+  });
+
+  function showInlineError(msg) {
+    document.getElementById('loginError')?.remove();
+    const div = document.createElement('div');
+    div.id = 'loginError';
+    div.style.cssText = `
+      background:#fff5f5; border:1px solid #fed7d7; color:#c53030;
+      border-radius:10px; padding:12px 16px; font-size:.88rem;
+      font-weight:600; margin-bottom:16px; display:flex; gap:8px;
+    `;
+    div.innerHTML = '⚠️ ' + msg;
+    document.querySelector('.auth-head').insertAdjacentElement('afterend', div);
+    div.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+</script>
+</body>
+</html>

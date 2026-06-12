@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Cart – UBuddy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+  <style>
+    .page-wrap { padding-top: var(--nav-h); background: var(--cream); min-height: 100vh; }
+
+    .page-hero {
+      background: linear-gradient(135deg, var(--green-800), var(--green-600));
+      padding: 36px 5%; position: relative; overflow: hidden;
+    }
+    .page-hero::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 50% 80% at 90% 50%, rgba(62,194,116,.15) 0%, transparent 70%);
+    }
+    .page-hero-inner { position: relative; z-index: 1; }
+    .page-hero h1 { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .page-hero p { color: rgba(255,255,255,.7); font-size: .9rem; }
+
+    .cart-layout {
+      display: grid; grid-template-columns: 1fr 360px; gap: 28px;
+      padding: 36px 5%; max-width: 1200px; margin: 0 auto;
+    }
+
+    /* Cart items */
+    .cart-list {}
+    .cart-card {
+      background: var(--white); border-radius: var(--radius-lg);
+      border: 1px solid var(--sand); overflow: hidden; margin-bottom: 14px;
+    }
+    .cart-card-head {
+      padding: 14px 20px; background: var(--cream);
+      border-bottom: 1px solid var(--sand);
+      font-size: .8rem; font-weight: 700; color: var(--text-muted);
+      letter-spacing: .06em; text-transform: uppercase;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 40px;
+      gap: 16px; align-items: center;
+    }
+    .cart-item {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 40px;
+      gap: 16px; align-items: center;
+      padding: 18px 20px; border-bottom: 1px solid var(--sand);
+      transition: background .2s;
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item:hover { background: var(--green-50); }
+
+    .cart-item-info { display: flex; align-items: center; gap: 14px; }
+    .cart-item-img {
+      width: 60px; height: 60px; border-radius: var(--radius-md);
+      background: var(--green-50); display: flex; align-items: center;
+      justify-content: center; font-size: 1.8rem; flex-shrink: 0;
+    }
+    .cart-item-name { font-weight: 600; font-size: .9rem; color: var(--green-900); margin-bottom: 3px; }
+    .cart-item-seller { font-size: .75rem; color: var(--text-muted); }
+    .cart-item-cond {
+      display: inline-block; font-size: .68rem; padding: 2px 8px;
+      border-radius: 20px; background: var(--green-100); color: var(--green-700);
+      font-weight: 600; margin-top: 4px;
+    }
+
+    .cart-item-price { font-family: var(--font-display); font-weight: 700; color: var(--green-600); font-size: .95rem; }
+
+    /* Qty control */
+    .qty-ctrl {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 1.5px solid var(--sand); background: var(--white);
+      font-size: .9rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .qty-btn:hover { border-color: var(--green-400); background: var(--green-50); }
+    .qty-num { font-weight: 700; font-size: .9rem; min-width: 20px; text-align: center; }
+
+    .cart-item-total { font-family: var(--font-display); font-weight: 800; color: var(--green-700); }
+
+    .btn-remove {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #fff5f5; color: #c53030; border: 1px solid #fed7d7;
+      font-size: .8rem; cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-remove:hover { background: #fed7d7; }
+
+    /* Empty cart */
+    .empty-cart {
+      background: var(--white); border-radius: var(--radius-lg);
+      border: 1px solid var(--sand); padding: 80px 20px; text-align: center;
+    }
+    .empty-cart-icon { font-size: 3.5rem; margin-bottom: 14px; }
+    .empty-cart h3 { font-family: var(--font-display); font-size: 1.3rem; color: var(--green-900); margin-bottom: 8px; }
+    .empty-cart p { color: var(--text-muted); margin-bottom: 24px; }
+
+    /* Clear cart btn */
+    .cart-actions {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px;
+    }
+    .btn-clear {
+      background: none; border: none; color: #c53030; font-size: .84rem;
+      font-weight: 600; cursor: pointer; padding: 6px;
+      transition: color .2s;
+    }
+    .btn-clear:hover { color: #9b2c2c; }
+    .btn-continue {
+      font-size: .84rem; color: var(--green-600); font-weight: 600;
+      padding: 6px 14px; border-radius: var(--radius-xl);
+      border: 1.5px solid var(--green-400); background: var(--green-50);
+      cursor: pointer; transition: all .2s;
+    }
+    .btn-continue:hover { background: var(--green-100); }
+
+    /* Summary */
+    .order-summary {
+      background: var(--white); border-radius: var(--radius-lg);
+      border: 1px solid var(--sand); padding: 24px;
+      position: sticky; top: calc(var(--nav-h) + 20px);
+    }
+    .summary-title {
+      font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+      color: var(--green-900); margin-bottom: 20px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--sand);
+    }
+    .summary-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .88rem; margin-bottom: 10px;
+    }
+    .summary-row .label { color: var(--text-muted); }
+    .summary-row .val   { font-weight: 600; color: var(--text); }
+    .summary-row.total {
+      font-family: var(--font-display); font-size: 1.1rem; font-weight: 800;
+      color: var(--green-700); margin-top: 14px; padding-top: 14px;
+      border-top: 2px solid var(--sand);
+    }
+    .summary-row.total .val { font-size: 1.3rem; }
+
+    .btn-checkout {
+      width: 100%; padding: 15px;
+      background: var(--green-500); color: #fff;
+      border-radius: var(--radius-xl); border: none;
+      font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+      box-shadow: 0 4px 16px rgba(45,158,90,.4);
+      cursor: pointer; margin-top: 20px; transition: all .25s;
+    }
+    .btn-checkout:hover { background: var(--green-600); transform: translateY(-1px); }
+    .btn-checkout:disabled { opacity: .5; pointer-events: none; }
+
+    .green-impact {
+      background: var(--green-50); border-radius: var(--radius-md);
+      padding: 14px; margin-top: 16px; font-size: .8rem; color: var(--green-700);
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+
+    .secure-note {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: .75rem; color: var(--text-muted); margin-top: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .cart-layout { grid-template-columns: 1fr; }
+      .cart-card-head { display: none; }
+      .cart-item { grid-template-columns: 1fr; gap: 10px; }
+      .order-summary { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand"><div class="logo-leaf">🌿</div>UBuddy</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="product_listing.html">Browse Items</a></li>
+    <li><a href="map.html">Pickup Map</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="profile.html" class="btn btn-outline">👤 Profile</a>
+    <a href="add_product.html" class="btn btn-primary">➕ Sell Item</a>
+    <a href="cart.html" class="btn btn-icon btn-outline" style="position:relative">
+      🛒<span id="cart-count" style="position:absolute;top:-6px;right:-6px;background:var(--green-500);color:#fff;width:18px;height:18px;border-radius:50%;font-size:.65rem;font-weight:700;display:none;align-items:center;justify-content:center;">0</span>
+    </a>
+  </div>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="product_listing.html" onclick="toggleMenu()">📦 Browse</a>
+  <a href="add_product.html" onclick="toggleMenu()">➕ Sell</a>
+</div>
+
+<div class="page-wrap">
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <h1>🛒 My Cart</h1>
+      <p>Review your items before checkout</p>
+    </div>
+  </div>
+
+  <div class="cart-layout">
+    <!-- CART ITEMS -->
+    <div class="cart-list">
+      <div id="cartContent"></div>
+      <div class="cart-actions" id="cartActions" style="display:none;">
+        <button class="btn-clear" onclick="clearCart()">🗑️ Clear Cart</button>
+        <a href="product_listing.html" class="btn-continue">← Continue Shopping</a>
+      </div>
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div>
+      <div class="order-summary">
+        <div class="summary-title">📋 Order Summary</div>
+        <div class="summary-row"><span class="label">Subtotal</span><span class="val" id="subtotal">RM 0.00</span></div>
+        <div class="summary-row"><span class="label">Platform Fee</span><span class="val" style="color:var(--green-600)">FREE 🌿</span></div>
+        <div class="summary-row"><span class="label">Pickup</span><span class="val">On-campus</span></div>
+        <div class="summary-row total"><span class="label">Total</span><span class="val" id="totalAmount">RM 0.00</span></div>
+
+        <button class="btn-checkout" id="checkoutBtn" onclick="window.location.href='checkout.html'" disabled>
+          Proceed to Checkout →
+        </button>
+
+        <div class="green-impact">
+          <span>🌍</span>
+          <span>Buying second-hand saves an estimated <strong id="co2Saved">0 kg</strong> of CO₂ vs buying new.</span>
+        </div>
+
+        <div class="secure-note">🔒 Secure checkout via Stripe / PayPal</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand"><div class="nav-brand" style="color:var(--green-300)"><div class="logo-leaf">🌿</div>UBuddy</div><p class="footer-desc">Sustainable marketplace for UTHM.</p></div>
+    <div class="footer-col"><h4>Explore</h4><ul><li><a href="product_listing.html">Browse Items</a></li><li><a href="add_product.html">Sell an Item</a></li></ul></div>
+    <div class="footer-col"><h4>Account</h4><ul><li><a href="profile.html">My Profile</a></li><li><a href="login.html">Login</a></li></ul></div>
+    <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Help</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><p>© 2025 UBuddy · UTHM FSKTM</p><p>Built with 💚</p></div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="js/main.js"></script>
+<script>
+  function renderCart() {
+    const cart = getCart();
+    const content = document.getElementById('cartContent');
+    const actions = document.getElementById('cartActions');
+
+    if (cart.length === 0) {
+      content.innerHTML = `
+        <div class="empty-cart">
+          <div class="empty-cart-icon">🛒</div>
+          <h3>Your cart is empty</h3>
+          <p>Browse items and add them to your cart</p>
+          <a href="product_listing.html" class="btn btn-primary">Browse Items</a>
+        </div>`;
+      actions.style.display = 'none';
+      document.getElementById('checkoutBtn').disabled = true;
+      updateSummary(0);
+      return;
+    }
+
+    actions.style.display = 'flex';
+    document.getElementById('checkoutBtn').disabled = false;
+
+    content.innerHTML = `
+      <div class="cart-card">
+        <div class="cart-card-head">
+          <span>Item</span><span>Price</span><span>Quantity</span><span>Total</span><span></span>
+        </div>
+        ${cart.map((item, idx) => `
+          <div class="cart-item" id="item-${idx}">
+            <div class="cart-item-info">
+              <div class="cart-item-img">${item.emoji}</div>
+              <div>
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-seller">👤 ${item.seller}</div>
+                <div class="cart-item-cond">${item.condition}</div>
+              </div>
+            </div>
+            <div class="cart-item-price">RM ${item.price}</div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+              <span class="qty-num" id="qty-${idx}">${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+            </div>
+            <div class="cart-item-total">RM ${(item.price * item.qty).toFixed(2)}</div>
+            <button class="btn-remove" onclick="removeItem(${idx})" title="Remove">✕</button>
+          </div>`).join('')}
+      </div>`;
+
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    updateSummary(total);
+  }
+
+  function updateSummary(total) {
+    document.getElementById('subtotal').textContent    = 'RM ' + total.toFixed(2);
+    document.getElementById('totalAmount').textContent = 'RM ' + total.toFixed(2);
+    document.getElementById('co2Saved').textContent    = (total * 0.09).toFixed(1) + ' kg';
+  }
+
+  function changeQty(idx, delta) {
+    const cart = getCart();
+    cart[idx].qty = Math.max(1, cart[idx].qty + delta);
+    saveCart(cart);
+    renderCart();
+  }
+
+  function removeItem(idx) {
+    const cart = getCart();
+    cart.splice(idx, 1);
+    saveCart(cart);
+    renderCart();
+    showToast('🗑️ Item removed from cart');
+  }
+
+  function clearCart() {
+    if (!confirm('Clear all items from cart?')) return;
+    saveCart([]);
+    renderCart();
+    showToast('🛒 Cart cleared');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateCartBadge();
+    renderCart();
+  });
+</script>
+</body>
+</html>
